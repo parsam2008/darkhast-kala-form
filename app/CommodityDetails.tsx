@@ -24,6 +24,7 @@ const CommodityDetails = () => {
                 <td key={column.name} className="border-t border-[#e2e8f0] p-[9px] text-center">
                   <input
                     type={column.type}
+                    name={column.name}
                     placeholder={column.placeholder}
                     required
                     className="placeholder:text-center h-[45px] w-full rounded-[9px] border border-transparent bg-[#f8fafc] px-[13px] py-[10px] text-justify text-[13px] transition focus:border-[#2563eb] focus:bg-white"

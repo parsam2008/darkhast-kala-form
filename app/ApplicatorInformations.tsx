@@ -28,6 +28,7 @@ const ApplicatorInformations = () => {
           </label>
           <input
             type="text"
+            name="applicantUnit"
             placeholder="نام واحد را وارد کنید"
             required
             className="placeholder:text-center h-[45px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-[13px] py-[10px] text-[13px] outline-none transition duration-200 focus:border-[#053664] focus:shadow-[0_0_0_3px_#2563eb15]"
@@ -41,6 +42,8 @@ const ApplicatorInformations = () => {
           <DatePicker
             // value={requestDate}
             // onChange={setRequestDate()}
+            name="requestDate"
+            required
             calendar={persian}
             locale={persian_fa}
             calendarPosition="bottom-right"

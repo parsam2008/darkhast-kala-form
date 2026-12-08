@@ -1,7 +1,7 @@
 const Confirmations = () => {
   const endorsers = [
     { id: "requester", title: "درخواست‌کننده" },
-    { id: "Verifier", title: "تأییدکننده" },
+    { id: "verifier", title: "تأییدکننده" },
     { id: "approver", title: "تصویب‌کننده" },
     { id: "deliverer", title: "تحویل‌دهنده" },
     { id: "recipient", title: "تحویل‌گیرنده" },
@@ -23,6 +23,7 @@ const Confirmations = () => {
             </label>
             <input
               type="text"
+              name={`confirmation_${endorser.id}`}
               placeholder="نام و امضا"
               required
               className="rounded-none border-0 border-b border-dashed border-[#94a3b8] text-center"
