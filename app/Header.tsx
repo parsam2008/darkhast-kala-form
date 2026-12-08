@@ -3,21 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import logo from "../public/HeaderDaricLogo.png";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-
 const links = [
   { label: "خانه", href: "/" },
-  { label: "خدمات", href: "/services" },
-  { label: "محصولات", href: "/products" },
-  { label: "درباره ما", href: "/about" },
-  { label: "تماس با ما", href: "/contact" },
+  { label: "خدمات", href: "/FormServices" },
+  { label: "محصولات", href: "/Products" },
+  { label: "درباره ما", href: "/About" },
+  { label: "تماس با ما", href: "/Contact" },
 ];
 
 type HeaderProps = {
   active?: string;
 };
 
-export default function Header({ active = "/" }: HeaderProps) {
+export default function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -69,7 +70,7 @@ export default function Header({ active = "/" }: HeaderProps) {
               href={link.href}
               onClick={() => setOpen(false)}
               className={`rounded-2xl px-[18px] py-3.5 text-[15px] font-medium md:rounded-full md:py-2 ${
-                active === link.href
+                pathname === link.href
                   ? "bg-white text-[#BF0016]"
                   : "hover:bg-white/20"
               }`}

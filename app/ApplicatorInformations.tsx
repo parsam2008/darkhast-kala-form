@@ -9,7 +9,9 @@ const ApplicatorInformations = () => {
     <>
       <div>
         <div>
-          <h1 style={{ color: "#053664", textAlign: "center" }}>
+          <h1
+            style={{ color: "#053664", textAlign: "center", fontSize: "27px" }}
+          >
             فرم درخواست کالا
           </h1>
         </div>
