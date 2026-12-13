@@ -1,10 +1,18 @@
 "use client";
+
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
-// import { useState } from "react";
-const ApplicatorInformations = () => {
-  // const [requestDate, setRequestDate] = useState(null);
+
+type ApplicatorInformationsProps = {
+  requestDate: Date | null;
+  onRequestDateChange: (date: Date | null) => void;
+};
+
+const ApplicatorInformations = ({
+  requestDate,
+  onRequestDateChange,
+}: ApplicatorInformationsProps) => {
   return (
     <>
       <div>
@@ -28,7 +36,7 @@ const ApplicatorInformations = () => {
           </label>
           <input
             type="text"
-            name="applicantUnit"
+            name="requestUnit"
             placeholder="نام واحد را وارد کنید"
             required
             className="placeholder:text-center h-[45px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-[13px] py-[10px] text-[13px] outline-none transition duration-200 focus:border-[#053664] focus:shadow-[0_0_0_3px_#2563eb15]"
@@ -40,9 +48,10 @@ const ApplicatorInformations = () => {
             تاریخ درخواست
           </label>
           <DatePicker
-            // value={requestDate}
-            // onChange={setRequestDate()}
-            name="requestDate"
+            value={requestDate ?? ""}
+            onChange={(selectedDate) =>
+              onRequestDateChange(selectedDate?.toDate() ?? null)
+            }
             required
             calendar={persian}
             locale={persian_fa}
@@ -50,6 +59,15 @@ const ApplicatorInformations = () => {
             editable={false}
             inputClass="date-input"
             placeholder="تاریخ درخواست"
+          />
+          <input
+            type="hidden"
+            name="requestDate"
+            value={
+              requestDate
+                ? `${String(requestDate.getFullYear()).padStart(4, "0")}-${String(requestDate.getMonth() + 1).padStart(2, "0")}-${String(requestDate.getDate()).padStart(2, "0")}`
+                : ""
+            }
           />
         </div>
       </div>

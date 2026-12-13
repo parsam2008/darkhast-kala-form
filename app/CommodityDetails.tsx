@@ -1,9 +1,9 @@
 const CommodityDetails = () => {
   const columns = [
-    { name: "description", placeholder: "شرح کالا", type: "text" },
+    { name: "commodityDescription", placeholder: "شرح کالا", type: "text" },
     { name: "quantity", placeholder: "تعداد", type: "number" },
-    { name: "price", placeholder: "قیمت", type: "text" },
-    { name: "usage", placeholder: "کاربرد", type: "text" },
+    { name: "priceRange", placeholder: " بازه قیمت", type: "text" },
+    { name: "commodityUsage", placeholder: "کاربرد", type: "text" },
   ];
   return (
     <>
@@ -27,6 +27,8 @@ const CommodityDetails = () => {
                     name={column.name}
                     placeholder={column.placeholder}
                     required
+                    min={column.name === "quantity" ? 1 : undefined}
+                    step={column.name === "quantity" ? 1 : undefined}
                     className="placeholder:text-center h-[45px] w-full rounded-[9px] border border-transparent bg-[#f8fafc] px-[13px] py-[10px] text-justify text-[13px] transition focus:border-[#2563eb] focus:bg-white"
                   />
                 </td>

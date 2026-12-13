@@ -1,5 +1,24 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Local MongoDB with Docker
+
+Start MongoDB and the Mongo Express web interface with Docker Desktop running:
+
+```bash
+docker compose up -d
+```
+
+- Mongo Express: [http://localhost:8081](http://localhost:8081)
+- MongoDB connection URI: `mongodb://127.0.0.1:27017/darkhast`
+
+To use the local database in the Next.js app, set `MONGODB_URI` to that URI in
+`.env.local`, then restart the development server. The Compose ports are bound
+to localhost and this unauthenticated setup is intended for local development
+only. MongoDB data persists in the `mongodb_data` volume when containers stop.
+
+Stop the containers with `docker compose down`. To also delete the database
+data, use `docker compose down -v`.
+
 ## Getting Started
 
 First, run the development server:
