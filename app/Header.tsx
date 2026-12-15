@@ -80,26 +80,15 @@ export default function Header() {
           ))}
         </nav>
 
-        <button
-          type="button"
+        <Link
+          href={"/Show-Requests"}
+          key={"/Show-Requests"}
           className="hidden items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-bold text-[#BF0016]
             shadow-[0_8px_20px_-8px_rgba(0,0,0,.5)] md:flex
             focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          درخواست مشاوره
-          <svg
-            viewBox="0 0 24 24"
-            className="h-[18px] w-[18px]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
-        </button>
+          نمایش درخواست ها
+        </Link>
 
         <button
           type="button"

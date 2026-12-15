@@ -5,6 +5,8 @@ import ApplicatorInformations from "./ApplicatorInformations";
 import CommodityDetails from "./CommodityDetails";
 import AdditionalDetails from "./AdditionalDetails";
 import Confirmations from "./Confirmations";
+import Link from "next/link";
+import SuccessDialog from "./SuccessDialog";
 
 const Form = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,10 +45,12 @@ const Form = () => {
         }),
       });
 
+
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.message || "ثبت درخواست ناموفق بود.");
       }
+
 
       form.reset();
       setRequestDate(null);
@@ -74,11 +78,6 @@ const Form = () => {
         <AdditionalDetails />
         <Confirmations />
 
-        {successMessage && (
-          <p role="status" className="mt-4 text-sm text-green-700">
-            {successMessage}
-          </p>
-        )}
         {errorMessage && (
           <p role="alert" className="mt-4 text-sm text-red-700">
             {errorMessage}
@@ -95,6 +94,24 @@ const Form = () => {
           </button>
         </div>
       </form>
+
+      {successMessage && (
+        <SuccessDialog
+          eyebrow="ثبت موفق"
+          title="درخواست شما ثبت شد"
+          description="اطلاعات با موفقیت ذخیره شد و برای پیگیری در سامانه قرار گرفت."
+          onClose={() => setSuccessMessage("")}
+          action={
+            <Link
+              href="/Show-Requests"
+              onClick={() => setSuccessMessage("")}
+              className="inline-flex w-full justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            >
+              برو به صفحه نمایش درخواست‌ها
+            </Link>
+          }
+        />
+      )}
     </>
   );
 };
