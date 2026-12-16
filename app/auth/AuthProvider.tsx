@@ -1,0 +1,95 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+type AuthUser = { username: string };
+type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
+
+type AuthContextValue = {
+  user: AuthUser | null;
+  status: AuthStatus;
+  error: string;
+  setAuthenticatedUser: (user: AuthUser) => void;
+  setSignedOut: () => void;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [status, setStatus] = useState<AuthStatus>("checking");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const checkSession = async () => {
+      try {
+        const response = await fetch("/api/auth", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || "بررسی وضعیت ورود ناموفق بود.");
+        }
+
+        const currentUser =
+          typeof data.user?.username === "string"
+            ? { username: data.user.username }
+            : null;
+        if (active) {
+          setUser(currentUser);
+          setStatus(currentUser ? "authenticated" : "unauthenticated");
+          setError("");
+        }
+      } catch (error) {
+        console.error("Could not check the current session:", error);
+        if (active) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : "بررسی وضعیت ورود ناموفق بود.",
+          );
+          setStatus("error");
+        }
+      }
+    };
+
+    checkSession();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const setAuthenticatedUser = (authenticatedUser: AuthUser) => {
+    setUser(authenticatedUser);
+    setStatus("authenticated");
+    setError("");
+  };
+
+  const setSignedOut = () => {
+    setUser(null);
+    setStatus("unauthenticated");
+    setError("");
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, status, error, setAuthenticatedUser, setSignedOut }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuthSession() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuthSession must be used within AuthProvider");
+  }
+  return context;
+}

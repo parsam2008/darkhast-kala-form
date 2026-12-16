@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Header from "./Header";
+import { AuthProvider } from "./auth/AuthProvider";
 import "./globals.css";
 
 const vazir = localFont({
   src: [
-    { path: "../font/Vazir-Thin.woff2", weight: "100", style: "normal" },
-    { path: "../font/Vazir-Light.woff2", weight: "300", style: "normal" },
     { path: "../font/Vazir.woff2", weight: "400", style: "normal" },
     { path: "../font/Vazir-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../font//Vazir-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../font/Vazir-Bold.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
   variable: "--font-persian",
@@ -22,7 +22,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fa" className={`${vazir.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+        <AuthProvider>
+          <Header />
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+            {children}
+          </main>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

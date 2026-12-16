@@ -8,25 +8,29 @@ const Confirmations = () => {
   ];
   return (
     <>
-      <h3 className="mb-[18px] text-base font-bold text-[#053664]">
+      <h2 className="mb-5 text-lg font-bold text-slate-800">
         تأیید و امضا
-      </h3>
+      </h2>
 
-      <div className="mt-5 grid grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {endorsers.map((endorser) => (
           <div
-            className="min-h-[120px] rounded-[10px] border border-[#e2e8f0] px-[10px] py-[15px] text-center"
+            className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
             key={endorser.id}
           >
-            <label className="mb-5 block text-[#334155]">
+            <label
+              htmlFor={`confirmation_${endorser.id}`}
+              className="mb-3 block text-sm font-semibold text-slate-700"
+            >
               {endorser.title}
             </label>
             <input
+              id={`confirmation_${endorser.id}`}
               type="text"
               name={`confirmation_${endorser.id}`}
-              placeholder="نام و امضا"
+              placeholder="نام کامل"
               required
-              className="rounded-none border-0 border-b border-dashed border-[#94a3b8] text-center"
+              className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-[#BF0016] focus:shadow-[0_0_0_4px_rgba(191,0,22,0.08)]"
             />
           </div>
         ))}

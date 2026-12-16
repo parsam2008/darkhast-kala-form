@@ -14,52 +14,46 @@ const ApplicatorInformations = ({
   onRequestDateChange,
 }: ApplicatorInformationsProps) => {
   return (
-    <>
-      <div>
-        <div>
-          <h1
-            style={{ color: "#053664", textAlign: "center", fontSize: "27px" }}
-          >
-            فرم درخواست کالا
-          </h1>
-        </div>
-      </div>
-
-      <h3 className="mb-[18px] text-base font-bold text-[#053664]">
+    <section>
+      <h2 className="mb-5 text-lg font-bold text-slate-800">
         اطلاعات درخواست‌کننده
-      </h3>
+      </h2>
 
-      <div className="mb-[35px] grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <label className="text-[13px] font-semibold text-[#053664]">
+          <label
+            htmlFor="requestUnit"
+            className="text-sm font-semibold text-slate-700"
+          >
             واحد درخواست‌کننده
           </label>
           <input
+            id="requestUnit"
             type="text"
             name="requestUnit"
             placeholder="نام واحد را وارد کنید"
             required
-            className="placeholder:text-center h-[45px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-[13px] py-[10px] text-[13px] outline-none transition duration-200 focus:border-[#053664] focus:shadow-[0_0_0_3px_#2563eb15]"
+            className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-[#BF0016] focus:bg-white focus:shadow-[0_0_0_4px_rgba(191,0,22,0.08)]"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[13px] font-semibold text-[#053664]">
+          <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
             تاریخ درخواست
+            <DatePicker
+              value={requestDate ?? ""}
+              onChange={(selectedDate) =>
+                onRequestDateChange(selectedDate?.toDate() ?? null)
+              }
+              required
+              calendar={persian}
+              locale={persian_fa}
+              calendarPosition="bottom-right"
+              editable={false}
+              inputClass="date-input"
+              placeholder="تاریخ درخواست"
+            />
           </label>
-          <DatePicker
-            value={requestDate ?? ""}
-            onChange={(selectedDate) =>
-              onRequestDateChange(selectedDate?.toDate() ?? null)
-            }
-            required
-            calendar={persian}
-            locale={persian_fa}
-            calendarPosition="bottom-right"
-            editable={false}
-            inputClass="date-input"
-            placeholder="تاریخ درخواست"
-          />
           <input
             type="hidden"
             name="requestDate"
@@ -71,7 +65,7 @@ const ApplicatorInformations = ({
           />
         </div>
       </div>
-    </>
+    </section>
   );
 };
 

@@ -1,30 +1,23 @@
 const AdditionalDetails = () => {
   return (
-    <>
-      <h3 className="mb-[18px] text-base font-bold text-[#053664]">توضیحات تکمیلی</h3>
-
-      <div className="mb-[35px] overflow-x-auto">
-        <table className="w-full min-w-[750px] overflow-hidden rounded-[10px] border border-[#e2e8f0] border-separate border-spacing-0">
-          <thead>
-            <tr>
-              <th className="bg-[#eff6ff] px-[10px] py-[15px] text-center text-[13px] font-bold text-[#053664]">توضیحات</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <td className="border-t border-[#e2e8f0] p-[9px] text-center">
-                <textarea
-                  name="additionalDetails"
-                  placeholder="توضیحات تکمیلی درخواست را وارد کنید..."
-                  className="h-[150px] w-full resize-none rounded-[9px] border border-[#cbd5e1] font-inherit placeholder:text-center"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </>
+    <section>
+      <h2 className="mb-5 text-lg font-bold text-slate-800">
+        توضیحات تکمیلی
+      </h2>
+      <label
+        htmlFor="additionalDetails"
+        className="mb-2 block text-sm font-semibold text-slate-700"
+      >
+        توضیحات (اختیاری)
+      </label>
+      <textarea
+        id="additionalDetails"
+        name="additionalDetails"
+        rows={5}
+        placeholder="توضیحات تکمیلی درخواست را وارد کنید..."
+        className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 outline-none transition placeholder:text-slate-400 focus:border-[#BF0016] focus:bg-white focus:shadow-[0_0_0_4px_rgba(191,0,22,0.08)]"
+      />
+    </section>
   );
 };
 

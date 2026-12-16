@@ -19,6 +19,63 @@ only. MongoDB data persists in the `mongodb_data` volume when containers stop.
 Stop the containers with `docker compose down`. To also delete the database
 data, use `docker compose down -v`.
 
+## User accounts
+
+Authentication uses usernames and MongoDB. Passwords are stored as salted
+`scrypt` hashes; the signed, HTTP-only session cookie is retained for 30 days
+when “مرا به خاطر بسپار” is selected, or until the browser session ends
+otherwise.
+
+Add a private `SESSION_SECRET` of at least 32 bytes to `.env.local`. Generate
+one in PowerShell with:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Keep the secret out of source control and configure it in the deployment
+environment as well. Restart the Next.js server after setting it.
+
+## Request privacy
+
+Each request is associated with the account that is signed in when it is
+submitted. Accounts can only view or delete their own requests; the request API
+rejects anonymous operations as well. Existing request records without an
+owner remain stored but are not visible to ordinary accounts unless they are
+manually attributed through an approved migration.
+
+## GitHub Spec Kit
+
+[GitHub Spec Kit](https://github.com/github/spec-kit) is an open-source toolkit
+for spec-driven development with AI coding agents. It is a development
+workflow, not an application dependency: it adds project guidance and templates
+under `.specify/` and Copilot skills under `.github/skills/`. The project
+principles live in
+`.specify/memory/constitution.md`.
+
+Use `/speckit-*` skills in Copilot Chat, one at a time, and review each result
+before continuing. For a new feature, the usual flow is:
+
+1. `/speckit-specify` — describe the user outcome and scope.
+2. `/speckit-clarify` — resolve important open questions when needed.
+3. `/speckit-plan` and `/speckit-tasks` — design the change and break it down.
+4. `/speckit-analyze` — check the specification, plan, and tasks for gaps.
+5. `/speckit-implement` — implement the reviewed tasks.
+6. `/speckit-converge` — verify the implementation against the artifacts.
+
+For a bug, use the installed Bug Triage workflow instead of treating it as a new
+feature: `/speckit-bug-assess "symptom" slug=short-name`,
+`/speckit-bug-fix slug=short-name`, then
+`/speckit-bug-test slug=short-name`. Assessment, fix, and verification reports
+are kept together in `.specify/bugs/<short-name>/`.
+
+Feature artifacts are created in `specs/`. The existing application is not
+retroactively re-specified; use a bounded specification for each new feature or
+substantial change. The `specify` CLI is for setup and integration management,
+not for running the `/speckit-*` skills. After installing it with
+`uv tool install specify-cli`, verify the setup with `specify version` and
+`specify check`. Open a new terminal if it cannot find the `specify` command.
+
 ## Getting Started
 
 First, run the development server:
