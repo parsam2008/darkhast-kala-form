@@ -14,7 +14,7 @@ export default function AuthPage() {
       <div className="relative mx-auto w-full">
         <AuthForm />
         <p className="mt-6 text-center text-xs text-slate-400">
-          ورود و ثبت‌نام با نام کاربری انجام می‌شود.
+          ورود با حساب یکپارچهٔ سازمانی انجام می‌شود.
         </p>
       </div>
     </section>

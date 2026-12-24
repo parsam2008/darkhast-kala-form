@@ -1,6 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
 
 export const SESSION_COOKIE_NAME = "darkhast_session";
+
+const sessionPayloadSchema = z.object({
+  userId: z.string().regex(/^[a-f\d]{24}$/i),
+  expiresAt: z.number().int().positive().safe(),
+}).strict();
+const sessionTokenSchema = z.string().regex(/^[a-f\d]{24}\.\d+\.[A-Za-z0-9_-]+$/i);
 
 export const getSessionCookieOptions = (rememberMe) => {
   const options = {
@@ -28,7 +35,11 @@ const getSessionSecret = () => {
 
 export const createSessionToken = (userId, rememberMe) => {
   const lifetime = rememberMe ? 30 * 24 * 60 * 60 : 12 * 60 * 60;
-  const payload = `${userId}.${Math.floor(Date.now() / 1000) + lifetime}`;
+  const parsed = sessionPayloadSchema.parse({
+    userId,
+    expiresAt: Math.floor(Date.now() / 1000) + lifetime,
+  });
+  const payload = `${parsed.userId}.${parsed.expiresAt}`;
   const signature = createHmac("sha256", getSessionSecret())
     .update(payload)
     .digest("base64url");
@@ -37,20 +48,12 @@ export const createSessionToken = (userId, rememberMe) => {
 };
 
 export const getSessionUserId = (token) => {
-  if (typeof token !== "string") return null;
+  if (!sessionTokenSchema.safeParse(token).success) return null;
 
   const [userId, expiresAtValue, signature, ...rest] = token.split(".");
-  if (
-    rest.length ||
-    !/^[a-f\d]{24}$/i.test(userId || "") ||
-    !/^\d+$/.test(expiresAtValue || "") ||
-    !signature
-  ) {
-    return null;
-  }
-
-  const expiresAt = Number(expiresAtValue);
-  if (!Number.isSafeInteger(expiresAt) || expiresAt <= Date.now() / 1000) {
+  if (rest.length) return null;
+  const parsed = sessionPayloadSchema.safeParse({ userId, expiresAt: Number(expiresAtValue) });
+  if (!parsed.success || parsed.data.expiresAt <= Date.now() / 1000) {
     return null;
   }
 
@@ -73,5 +76,5 @@ export const getSessionUserId = (token) => {
     return null;
   }
 
-  return userId;
+  return parsed.data.userId;
 };

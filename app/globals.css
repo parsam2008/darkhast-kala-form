@@ -5,6 +5,18 @@ body {
   background: #f8fafc;
 }
 
+html,
+body {
+  width: 100%;
+  overflow-x: clip;
+}
+
+.tracking-print-heading,
+.tracking-print-url,
+.tracking-print-summary {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
   direction: rtl;
@@ -27,6 +39,14 @@ input {
 input:focus {
   border-color: #053664;
   box-shadow: 0 0 0 3px #2563eb15;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 textarea {
@@ -118,9 +138,199 @@ textarea {
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 13mm;
+  }
+
   body {
     background: white;
     padding: 0;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .request-tracking-print,
+  .request-tracking-print * {
+    visibility: visible !important;
+  }
+
+  .request-tracking-print {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #0f172a !important;
+    font-size: 10pt;
+    animation: none !important;
+  }
+
+  .tracking-screen-header,
+  .request-tracking-print .print\:hidden {
+    display: none !important;
+  }
+
+  .tracking-print-heading {
+    display: block !important;
+    margin-bottom: 7mm;
+    padding-bottom: 5mm;
+    border-bottom: 2px solid #bf0016;
+    color: #0f172a;
+    text-align: right;
+  }
+
+  .tracking-print-heading > p {
+    margin: 0 0 2mm;
+    color: #8e000f;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+
+  .tracking-print-heading h1 {
+    margin: 0 0 3mm;
+    font-size: 19pt;
+    font-weight: 800;
+  }
+
+  .tracking-print-heading h2 {
+    margin: 0 0 3mm;
+    color: #334155;
+    font-size: 13pt;
+    font-weight: 700;
+  }
+
+  .tracking-print-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    color: #475569;
+    font-size: 9pt;
+  }
+
+  .tracking-print-heading strong {
+    direction: ltr;
+    color: #0f172a;
+    font-family: ui-monospace, monospace;
+  }
+
+  .tracking-timeline-desktop {
+    display: block !important;
+  }
+
+  .tracking-timeline-mobile {
+    display: none !important;
+  }
+
+  .tracking-current-status,
+  .tracking-screen-details {
+    display: none !important;
+  }
+
+  .tracking-print-summary {
+    display: block !important;
+    margin: 0 0 7mm;
+    padding: 5mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 4mm;
+    background: white;
+    break-inside: auto;
+  }
+
+  .tracking-print-summary > h2 {
+    margin: 0 0 4mm;
+    color: #8e000f;
+    font-size: 14pt;
+    font-weight: 800;
+  }
+
+  .tracking-print-summary > h3 {
+    margin: 5mm 0 2mm;
+    padding-top: 3mm;
+    border-top: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 10pt;
+    font-weight: 800;
+  }
+
+  .tracking-print-summary > dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2mm;
+    margin: 0;
+  }
+
+  .tracking-print-summary > dl > div,
+  .tracking-print-history > li {
+    min-width: 0;
+    padding: 2.5mm 3mm;
+    border: 1px solid #e2e8f0;
+    border-radius: 2mm;
+    break-inside: avoid;
+  }
+
+  .tracking-print-summary dt {
+    margin-bottom: 1mm;
+    color: #64748b;
+    font-size: 8pt;
+    font-weight: 600;
+  }
+
+  .tracking-print-summary dd {
+    margin: 0;
+    color: #0f172a;
+    font-size: 9pt;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .tracking-print-summary .tracking-print-officials {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tracking-print-history {
+    display: grid;
+    gap: 2mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tracking-print-history > li {
+    color: #334155;
+    font-size: 9pt;
+    line-height: 1.7;
+  }
+
+  .tracking-print-history > li p {
+    margin: 1mm 0 0;
+    color: #64748b;
+  }
+
+  .tracking-print-no-history {
+    margin: 0;
+    color: #64748b;
+    font-size: 9pt;
+  }
+
+  .request-tracking-print section {
+    break-inside: avoid;
+    border-color: #cbd5e1 !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+
+  .tracking-print-url {
+    display: block !important;
+    margin-top: 1.5mm;
+    direction: ltr;
+    overflow-wrap: anywhere;
+    color: #334155;
+    font-size: 8pt;
   }
 
   .form-container {

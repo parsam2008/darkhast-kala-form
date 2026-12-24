@@ -12,12 +12,22 @@ const userSchema = new Schema(
       maxlength: 32,
       match: /^[\p{L}\p{N}][\p{L}\p{N}._-]{2,31}$/u,
     },
-    passwordHash: { type: String, required: true, select: false },
-    passwordSalt: { type: String, required: true, select: false },
+    ssoSubject: { type: String, unique: true, sparse: true, select: false },
+    email: { type: String, trim: true, lowercase: true },
+    displayName: { type: String, trim: true, maxlength: 120 },
+    passwordHash: { type: String, select: false },
+    passwordSalt: { type: String, select: false },
   },
   { timestamps: true },
 );
 
-const User = mongoose.models.User || mongoose.model("User", userSchema);
+const registeredUserModel = mongoose.models.User;
+const hasCurrentUserSchema =
+  registeredUserModel?.schema.path("ssoSubject") &&
+  !registeredUserModel.schema.path("passwordHash")?.isRequired &&
+  !registeredUserModel.schema.path("passwordSalt")?.isRequired;
+const User = hasCurrentUserSchema
+  ? registeredUserModel
+  : mongoose.model("User", userSchema, undefined, { overwriteModels: true });
 
 export default User;
