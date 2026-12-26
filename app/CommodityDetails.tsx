@@ -38,6 +38,15 @@ const emallsFieldLabels: Record<string, string> = {
   shop_name: "نام فروشگاه",
 };
 
+const toAsciiDigits = (value: string) =>
+  value.replace(/[۰-۹]/g, (ch) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(ch)));
+
+const formatPriceRange = (value: string): string => {
+  const digits = toAsciiDigits(value.replace(/[,\u066B\u066C]/g, ""));
+  if (!digits || /\D/.test(digits)) return value;
+  return Number(digits).toLocaleString("en-US");
+};
+
 const emallsLabel = (key: string) => emallsFieldLabels[key.toLowerCase()] ?? key.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ");
 
 function findProductUrl(value: unknown): string | null {
@@ -137,7 +146,7 @@ function EmallsResultValue({ value, field = "", onChooseLink, selectable = false
       <>
         <div className="grid gap-3 sm:grid-cols-2">
           {value.slice(0, visibleItems).map((item, index) => (
-            <div key={index} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div key={index} className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
               <EmallsResultValue value={item} field={field} onChooseLink={onChooseLink} selectable={item !== null && typeof item === "object" && !Array.isArray(item)} />
             </div>
           ))}
@@ -160,11 +169,11 @@ function EmallsResultValue({ value, field = "", onChooseLink, selectable = false
     return (
       <div className="min-w-0 space-y-3">
         {titleEntry && <h3 className="text-sm font-extrabold leading-6 text-slate-900">{String(titleEntry[1])}</h3>}
-        <dl className="space-y-2">
+        <dl className="min-w-0 space-y-2">
           {entries.filter(([key]) => key !== titleEntry?.[0]).map(([key, item]) => (
-            <div key={key} className="grid grid-cols-[minmax(5rem,auto)_1fr] items-start gap-3 border-t border-slate-100 pt-2 text-sm">
-              <dt className="text-slate-500">{emallsLabel(key)}</dt>
-              <dd className="min-w-0 text-slate-800"><EmallsResultValue value={item} field={key} onChooseLink={onChooseLink} /></dd>
+            <div key={key} className="grid min-w-0 grid-cols-1 items-start gap-1 border-t border-slate-100 pt-2 text-sm sm:grid-cols-[minmax(5rem,auto)_minmax(0,1fr)] sm:gap-3">
+              <dt className="min-w-0 text-xs font-semibold text-slate-500 sm:text-sm">{emallsLabel(key)}</dt>
+              <dd className="min-w-0 break-words text-slate-800"><EmallsResultValue value={item} field={key} onChooseLink={onChooseLink} /></dd>
             </div>
           ))}
         </dl>
@@ -194,6 +203,7 @@ const CommodityDetails = ({ initialValues = {}, errors = {}, onFieldChange = () 
   const [imageSearchResults, setImageSearchResults] = useState<unknown>(null);
   const [isImageResultsOpen, setIsImageResultsOpen] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const productLinkInputRef = useRef<HTMLInputElement>(null);
   const imagePreviewRef = useRef("");
   const [imagePreview, setImagePreview] = useState("");
@@ -322,7 +332,13 @@ const CommodityDetails = ({ initialValues = {}, errors = {}, onFieldChange = () 
               placeholder={column.label}
               aria-invalid={Boolean(errors[column.name])}
               aria-describedby={errors[column.name] ? `error-${column.name}` : undefined}
-              onInput={() => onFieldChange(column.name)}
+              onInput={(event) => {
+                const target = event.target as HTMLInputElement;
+                if (column.name === "priceRange") {
+                  target.value = formatPriceRange(target.value);
+                }
+                onFieldChange(column.name);
+              }}
               min={column.name === "quantity" ? 1 : undefined}
               step={column.name === "quantity" ? 1 : undefined}
               inputMode={column.name === "quantity" ? "numeric" : undefined}
@@ -348,21 +364,28 @@ const CommodityDetails = ({ initialValues = {}, errors = {}, onFieldChange = () 
               </span>
             )}
             <div className="min-w-0">
-              <p className="text-sm font-bold text-slate-800">جستجوی کالا با عکس در ایمالز <span className="font-normal text-slate-500">(اختیاری)</span></p>
+            <p className="text-sm font-bold text-slate-800">جستجوی کالا با عکس در ایمالز <span className="font-normal text-slate-500">(اختیاری)</span></p>
               <p className="mt-1 text-xs leading-6 text-slate-500">
                 {imageFile ? imageFile.name : "عکس کالا را انتخاب کنید تا محصول‌های مشابه را در ایمالز پیدا کنید."}
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row">
             <input ref={imageInputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif" onChange={handleImageChange} className="sr-only" />
-            <button type="button" onClick={() => imageInputRef.current?.click()} disabled={isSearchingImage} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-60">
-              {imageFile ? "تغییر عکس" : "انتخاب عکس"}
+            <input ref={cameraInputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif" capture="environment" onChange={handleImageChange} className="sr-only" />
+            <button type="button" onClick={() => cameraInputRef.current?.click()} disabled={isSearchingImage} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-bold text-[#9f0012] transition hover:bg-rose-100 disabled:opacity-60 sm:hidden">
+              <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h2l1.2-1.5h5.6L16 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.7"/></svg>
+              عکس گرفتن با دوربین
             </button>
-            {imageFile && <button type="button" onClick={() => { replaceImage(null); setImageSearchError(""); setEmallsProductLink(""); setProductLinkSelectedFromEmalls(false); setProductLinkCopied(false); setImageSearchResults(null); setIsImageResultsOpen(false); if (imageInputRef.current) imageInputRef.current.value = ""; }} disabled={isSearchingImage} className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 disabled:opacity-60">حذف</button>}
-            {imageFile && <button type="button" onClick={() => void handleImageSearch()} disabled={isSearchingImage} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#BF0016] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#8E000F] disabled:cursor-wait disabled:opacity-70">
+            <button type="button" onClick={() => imageInputRef.current?.click()} disabled={isSearchingImage} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-60 sm:w-auto">
+              انتخاب عکس از گالری
+            </button>
+            {imageFile && <div className="flex w-full gap-2 sm:w-auto">
+              <button type="button" onClick={() => { replaceImage(null); setImageSearchError(""); setEmallsProductLink(""); setProductLinkSelectedFromEmalls(false); setProductLinkCopied(false); setImageSearchResults(null); setIsImageResultsOpen(false); if (imageInputRef.current) imageInputRef.current.value = ""; if (cameraInputRef.current) cameraInputRef.current.value = ""; }} disabled={isSearchingImage} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 disabled:opacity-60 sm:flex-none">حذف</button>
+              <button type="button" onClick={() => void handleImageSearch()} disabled={isSearchingImage} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#BF0016] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#8E000F] disabled:cursor-wait disabled:opacity-70 sm:flex-none">
               {isSearchingImage ? "در حال جست‌وجو…" : "جست‌وجوی دوباره در ایمالز"}
-            </button>}
+              </button>
+            </div>}
           </div>
         </div>
         {imageSearchError && <p role="alert" className="mt-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-xs leading-6 text-red-700">{imageSearchError}</p>}
@@ -399,29 +422,29 @@ const CommodityDetails = ({ initialValues = {}, errors = {}, onFieldChange = () 
       </div>
 
       {isImageResultsOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsImageResultsOpen(false); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="emalls-results-title" className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-[#f7f8fb] shadow-2xl">
-            <header className="flex items-center justify-between gap-4 bg-gradient-to-l from-[#8f0014] via-[#bd0018] to-[#e3263b] px-5 py-4 text-white sm:px-7">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsImageResultsOpen(false); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="emalls-results-title" className="flex h-full max-h-full min-w-0 w-full max-w-4xl flex-col overflow-hidden bg-[#f7f8fb] shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl sm:border sm:border-white/60">
+            <header className="flex shrink-0 items-center justify-between gap-4 bg-gradient-to-l from-[#8f0014] via-[#bd0018] to-[#e3263b] px-4 py-3.5 text-white sm:px-7 sm:py-4">
               <div>
                 <p className="text-xs font-semibold text-white/75">جست‌وجوی تصویری</p>
                 <h2 id="emalls-results-title" className="mt-1 text-lg font-extrabold">نتایج ایمالز</h2>
               </div>
               <button type="button" onClick={() => setIsImageResultsOpen(false)} aria-label="بستن نتایج" className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl transition hover:bg-white/25">×</button>
             </header>
-            <div className="overflow-y-auto p-4 sm:p-6">
-              {imagePreview && <div className="mb-5 flex items-center gap-3 rounded-2xl border border-rose-100 bg-white p-3">
+            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3 sm:p-6">
+              {imagePreview && <div className="mb-4 flex min-w-0 items-center gap-3 rounded-2xl border border-rose-100 bg-white p-3 sm:mb-5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={imagePreview} alt="عکس جست‌وجوشده" className="h-14 w-14 rounded-xl object-cover" />
                 <div><p className="text-xs text-slate-500">عکس جست‌وجوشده</p><p className="mt-1 max-w-[60vw] truncate text-sm font-bold text-slate-800">{imageFile?.name}</p></div>
               </div>}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
                 {imageSearchResults === null || imageSearchResults === undefined
                   ? <p className="py-8 text-center text-sm text-slate-500">ایمالز پاسخی برنگرداند. دوباره جست‌وجو کنید.</p>
                   : <EmallsResultValue value={imageSearchResults} onChooseLink={chooseEmallsProduct} />}
               </div>
             </div>
-            <footer className="flex justify-end border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
-              <button type="button" onClick={() => setIsImageResultsOpen(false)} className="rounded-xl bg-[#B90018] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#920013]">بستن نتایج</button>
+            <footer className="shrink-0 border-t border-slate-200 bg-white px-3 py-3 sm:flex sm:justify-end sm:px-6">
+              <button type="button" onClick={() => setIsImageResultsOpen(false)} className="min-h-11 w-full rounded-xl bg-[#B90018] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#920013] sm:w-auto">بستن نتایج</button>
             </footer>
           </section>
         </div>

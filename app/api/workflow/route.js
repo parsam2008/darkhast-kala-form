@@ -100,6 +100,7 @@ export async function GET(request) {
     const awaitingCandidates = await Request.find({
       $and: [
         { $or: [{ status: "active" }, { status: { $exists: false } }] },
+        { cancelledAt: null },
         {
           $or: WORKFLOW_STAGES.map((stage) => ({
             [`confirmations.${stage}`]: username,
@@ -208,7 +209,7 @@ export async function POST(request) {
       setFields["workflow.stage"] = "done";
       setFields.status = "completed";
       setFields.completedAt = now;
-      message = "درخواست تأیید و تکمیل شد.";
+      message = "درخواست تکمیل شد.";
     } else {
       setFields["workflow.stage"] = nextStage;
       const nextAssignee = normalizeUsername(

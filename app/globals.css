@@ -23,7 +23,7 @@ body {
   font-family: var(--font-persian), sans-serif;
 }
 
-input {
+input:not(.sr-only) {
   width: 100%;
   height: 45px;
   padding: 10px 13px;
@@ -36,7 +36,7 @@ input {
   background: white;
 }
 
-input:focus {
+input:not(.sr-only):focus {
   border-color: #053664;
   box-shadow: 0 0 0 3px #2563eb15;
 }

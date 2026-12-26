@@ -228,7 +228,7 @@ const Form = ({ initialEditId = "" }: { initialEditId?: string }) => {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="mx-auto min-w-0 w-full max-w-full sm:max-w-5xl">
         <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#300812] via-[#8E000F] to-[#BF0016] px-6 py-7 text-white shadow-xl shadow-red-950/15 sm:px-9 sm:py-9">
           <div
             aria-hidden="true"
@@ -270,7 +270,7 @@ const Form = ({ initialEditId = "" }: { initialEditId?: string }) => {
           key={formResetKey}
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8 lg:p-10"
+          className="min-w-0 max-w-full rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-8 lg:p-10"
         >
           <div className="mb-8 flex items-center gap-3 border-b border-slate-100 pb-5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-sm font-bold text-[#BF0016]">
@@ -284,7 +284,7 @@ const Form = ({ initialEditId = "" }: { initialEditId?: string }) => {
             </div>
           </div>
 
-          <div className="space-y-9">
+          <div className="min-w-0 space-y-9">
             <ApplicatorInformations
               requestDate={requestDate}
               onRequestDateChange={setRequestDate}

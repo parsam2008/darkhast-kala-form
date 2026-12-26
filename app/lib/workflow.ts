@@ -97,9 +97,10 @@ export const getStageAssignee = (
 ): string => normalizeUsername(request.confirmations?.[stage]);
 
 export const isAwaiting = (
-  request: WorkflowRequestShape,
+  request: WorkflowRequestShape & { cancelledAt?: unknown },
   username: string,
 ): boolean => {
+  if (request.cancelledAt) return false;
   if (request.status && request.status !== "active") return false;
   const stage = getCurrentStage(request);
   if (!stage) return false;

@@ -356,7 +356,7 @@ export async function PATCH(request) {
     await connectDB();
     const cancelledRequest = await Request.findOneAndUpdate(
       { _id: id, owner: session.userId, $or: [{ status: "active" }, { status: { $exists: false } }] },
-      { $set: { status: "cancelled", cancelledAt: new Date() } },
+      { $set: { status: "cancelled", cancelledAt: new Date(), "workflow.stage": "rejected" } },
       { new: true, runValidators: true },
     ).select("-owner").lean();
 

@@ -55,6 +55,8 @@ const RequestTrackingView = ({ request, onBack }: RequestTrackingViewProps) => {
   const completedCount = checkpoints.filter((checkpoint) => checkpoint.status === "done").length;
   const progressPercent = Math.round((completedCount / checkpoints.length) * 100);
   const requestCode = getRequestCode(request._id);
+  const isRejected = request.status === "rejected";
+  const rejection = request.workflow?.history?.find((entry) => entry.decision === "rejected");
   const currentStatus = request.status === "completed"
     ? "تکمیل‌شده"
     : request.status === "cancelled"
@@ -148,15 +150,15 @@ const RequestTrackingView = ({ request, onBack }: RequestTrackingViewProps) => {
               <h1 className="mt-2 text-2xl font-bold leading-relaxed sm:text-3xl">{request.commodityDescription}</h1>
               <p className="mt-2 text-sm leading-6 text-rose-100/80">کد درخواست: {requestCode}</p>
             </div>
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-200/30 bg-amber-300/15 px-4 py-2 text-sm font-bold text-amber-100">
-              <span className="h-2 w-2 motion-safe:animate-pulse rounded-full bg-amber-300" />
-              در حال انجام
+            <span className={`inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold ${isRejected ? "border-red-200/30 bg-red-300/15 text-red-100" : "border-amber-200/30 bg-amber-300/15 text-amber-100"}`}>
+              <span className={`h-2 w-2 rounded-full ${isRejected ? "bg-red-300" : "motion-safe:animate-pulse bg-amber-300"}`} />
+              {isRejected ? "درخواست رد شده" : "در حال انجام"}
             </span>
           </div>
         </div>
       </header>
 
-      <section className="tracking-current-status mb-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+      {!isRejected && <section className="tracking-current-status mb-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-5">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
             <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
@@ -192,9 +194,36 @@ const RequestTrackingView = ({ request, onBack }: RequestTrackingViewProps) => {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="mb-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      {isRejected ? (
+        <section aria-label="نتیجهٔ بررسی درخواست" className="mb-4 overflow-hidden rounded-3xl border border-red-200 bg-white shadow-sm">
+          <div className="bg-gradient-to-l from-red-700 via-red-600 to-rose-500 p-5 text-white sm:p-7">
+            <div className="flex items-start gap-4">
+              <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-3xl font-bold">×</span>
+              <div>
+                <p className="text-sm font-semibold text-red-100">نتیجهٔ بررسی درخواست</p>
+                <h2 className="mt-1 text-xl font-bold">این درخواست تأیید نشد</h2>
+                <p className="mt-2 text-sm leading-6 text-red-50/90">درخواست شما توسط {rejection?.actor || "مسئول بررسی"} رد شده است.</p>
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-7">
+            <div className="rounded-2xl bg-red-50 p-4">
+              <p className="text-xs font-semibold text-red-700">مرحلهٔ بررسی</p>
+              <p className="mt-1 font-bold text-slate-900">{rejection ? STAGE_COPY[rejection.stage].role : "بررسی درخواست"}</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <p className="text-xs font-semibold text-slate-500">تاریخ تصمیم</p>
+              <p className="mt-1 font-bold text-slate-900">{rejection ? formatRequestDate(rejection.at) : "—"}</p>
+            </div>
+            <div className="rounded-2xl border border-red-100 bg-white p-4 sm:col-span-2">
+              <p className="text-xs font-semibold text-red-700">دلیل رد درخواست</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">{rejection?.reason || "برای این درخواست دلیلی ثبت نشده است."}</p>
+            </div>
+          </div>
+        </section>
+      ) : <section className="mb-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold text-[#BF0016]">مسیر درخواست</p>
@@ -204,25 +233,6 @@ const RequestTrackingView = ({ request, onBack }: RequestTrackingViewProps) => {
             مراحل بعد از بررسی تأییدکننده، تا زمان ثبت وضعیت توسط مسئولان در انتظار هستند.
           </p>
         </div>
-        {request.status === "rejected" && (() => {
-          const rejection = request.workflow?.history?.find((entry) => entry.decision === "rejected");
-          return (
-            <section aria-label="وضعیت رد درخواست" className="mb-5 rounded-2xl border border-red-300 bg-red-50 p-4 shadow-sm sm:p-5">
-              <div className="flex items-start gap-3">
-                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-lg font-bold text-red-700">!</span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-red-900">این درخواست رد شده است</h3>
-                  {rejection?.reason ? (
-                    <details className="mt-3 rounded-xl border border-red-200 bg-white/80 p-3">
-                      <summary className="cursor-pointer text-sm font-bold text-red-800">مشاهده دلیل رد</summary>
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-800">{rejection.reason}</p>
-                    </details>
-                  ) : <p className="mt-2 text-sm text-red-800">برای این درخواست دلیلی ثبت نشده است.</p>}
-                </div>
-              </div>
-            </section>
-          );
-        })()}
         <div className="mt-6">
           <div className="tracking-timeline-desktop relative hidden pb-2 sm:block">
             <span aria-hidden="true" className="absolute inset-x-[10%] top-4 border-t-2 border-dotted border-slate-200" />
@@ -325,7 +335,7 @@ const RequestTrackingView = ({ request, onBack }: RequestTrackingViewProps) => {
             </ol>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="tracking-screen-details rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="mb-4 flex items-end justify-between gap-3">
