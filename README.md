@@ -11,13 +11,28 @@ docker compose up -d
 - Mongo Express: [http://localhost:8081](http://localhost:8081)
 - MongoDB connection URI: `mongodb://127.0.0.1:27017/darkhast`
 
-To use the local database in the Next.js app, set `MONGODB_URI` to that URI in
-`.env.local`, then restart the development server. The Compose ports are bound
-to localhost and this unauthenticated setup is intended for local development
-only. MongoDB data persists in the `mongodb_data` volume when containers stop.
+## Run with Docker
 
-Stop the containers with `docker compose down`. To also delete the database
-data, use `docker compose down -v`.
+The application and MongoDB can be started together with Docker Compose instead of
+`npm run dev`:
+
+```bash
+docker compose up --build
+```
+
+Open [http://<server-ip>:3000](http://localhost:3000) in your browser. The image
+runs the production server, so the SSO flow works over plain HTTP on a LAN
+address. Set `SSO_REDIRECT_URI` and `SSO_POST_LOGOUT_REDIRECT_URI` in
+`.env.local` to the exact origin you use (for example
+`http://192.168.13.43:3000/api/auth/sso/callback`) and register those same
+values with the identity provider. Compose supplies `.env.local` to the
+container at runtime; it is not baked into the image.
+
+For a public HTTPS deployment, remove
+`SSO_ALLOW_INSECURE_REDIRECTS: "true"` from `compose.yaml`, switch the redirect
+URIs to HTTPS, and set `APP_FORCE_HTTPS=true` (and `SESSION_COOKIE_SECURE=true`
+if the TLS proxy does not send `X-Forwarded-Proto: https`). Keep
+`SESSION_SECRET` and `SSO_CLIENT_SECRET` in `.env.local` only.
 
 ## User accounts
 

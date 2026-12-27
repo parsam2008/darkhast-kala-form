@@ -11,7 +11,7 @@ export async function GET(request) {
   let destination = new URL("/", request.url);
 
   try {
-    const { postLogoutRedirectUri, issuer } = getSsoConfig();
+    const { postLogoutRedirectUri, issuer } = getSsoConfig(request);
     const logoutUrl = new URL(`${issuer}/protocol/openid-connect/logout`);
     logoutUrl.searchParams.set("client_id", SSO_CLIENT_ID);
     logoutUrl.searchParams.set("post_logout_redirect_uri", postLogoutRedirectUri);
@@ -25,7 +25,7 @@ export async function GET(request) {
   response.headers.set("Cache-Control", "no-store");
   for (const name of [SESSION_COOKIE_NAME, SSO_ID_TOKEN_COOKIE]) {
     response.cookies.set(name, "", {
-      ...getSessionCookieOptions(false),
+      ...getSessionCookieOptions(request, false),
       maxAge: 0,
     });
   }

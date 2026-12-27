@@ -1,4 +1,34 @@
 services:
+  app:
+    build: .
+    container_name: darkhast-app
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      MONGODB_URI: mongodb://mongodb:27017/darkhast
+      PORT: "3000"
+      # This deployment is served over plain HTTP on a LAN address. Set this to
+      # false (and use HTTPS redirects) when exposing the app publicly.
+      SSO_ALLOW_INSECURE_REDIRECTS: "true"
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/auth').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
   mongodb:
     image: mongo:8.0
     container_name: darkhast-mongodb
@@ -7,6 +37,12 @@ services:
       - "127.0.0.1:27017:27017"
     volumes:
       - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
   mongo-express:
     image: mongo-express:1.0.2

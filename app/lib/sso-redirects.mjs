@@ -7,9 +7,14 @@ export const getSsoRedirectUris = (
   postLogoutRedirectUri,
 ) => {
   if (!isProduction) {
+    const configuredRedirectUri = redirectUri || LOCAL_SSO_REDIRECT_URI;
     return {
-      redirectUri: LOCAL_SSO_REDIRECT_URI,
-      postLogoutRedirectUri: LOCAL_SSO_POST_LOGOUT_REDIRECT_URI,
+      redirectUri: configuredRedirectUri,
+      postLogoutRedirectUri:
+        postLogoutRedirectUri ||
+        (redirectUri
+          ? new URL("/", configuredRedirectUri).toString()
+          : LOCAL_SSO_POST_LOGOUT_REDIRECT_URI),
     };
   }
 
