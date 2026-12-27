@@ -14,4 +14,6 @@ SSO_POST_LOGOUT_REDIRECT_URI=http://localhost:3000/
 
 Register the exact `SSO_REDIRECT_URI` value in the client's valid redirect URIs and the exact `SSO_POST_LOGOUT_REDIRECT_URI` in valid post-logout redirect URIs. For deployment, replace both local URIs with the deployed app origin and register those exact values too. Keep `SSO_CLIENT_SECRET` in the server environment only.
 
+In development, the app always starts SSO at `http://localhost:3000` and uses localhost callback and logout URLs, even if the sign-in page was opened through a forwarded-port URL. Register the localhost callback and logout URLs with the SSO client. Production continues to use the configured redirect URI values.
+
 On successful login, the app syncs the OIDC subject, username, email, and display name to MongoDB. Existing local records with the same SSO username are linked so their request history remains attached to the same user.

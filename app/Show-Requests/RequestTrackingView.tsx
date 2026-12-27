@@ -7,6 +7,7 @@ import {
   formatRequestDate,
   getRequestCode,
 } from "./requestFormatting";
+import { formatPriceWithCurrency } from "../lib/price-currency";
 
 type RequestTrackingViewProps = {
   request: RequestFields;
@@ -84,7 +85,7 @@ const RequestTrackingView = ({ request, onBack }: RequestTrackingViewProps) => {
             ["واحد درخواست‌کننده", request.requestUnit],
             ["تعداد", formatCount(request.quantity)],
             ["تاریخ موردنیاز", formatRequestDate(request.requestDate)],
-            ["حدود قیمت", request.priceRange],
+            ["حدود قیمت", formatPriceWithCurrency(request.priceRange, request.priceCurrency)],
             ["کاربرد", request.commodityUsage],
             ["تاریخ ثبت", request.createdAt ? formatRequestDate(request.createdAt) : "—"],
             ...(request.completedAt ? [["تاریخ تکمیل", formatRequestDate(request.completedAt)]] : []),

@@ -1,4 +1,5 @@
 import type { WorkflowStage } from "../lib/workflow";
+import type { PriceCurrency } from "../lib/price-currency";
 
 export type RequestStatus = "active" | "cancelled" | "completed" | "rejected";
 
@@ -11,6 +12,7 @@ export type RequestFields = {
   commodityDescription: string;
   quantity: number;
   priceRange: string;
+  priceCurrency?: PriceCurrency;
   commodityUsage: string;
   productLink?: string;
   emallsProductLink?: string;

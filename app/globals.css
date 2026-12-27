@@ -41,6 +41,28 @@ input:not(.sr-only):focus {
   box-shadow: 0 0 0 3px #2563eb15;
 }
 
+input.price-range-amount {
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-align: left;
+}
+
+input.price-range-amount::placeholder {
+  text-align: right;
+  font-weight: 400;
+}
+
+input.price-range-amount:focus {
+  border-color: #BF0016;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(191, 0, 22, 0.08);
+}
+
 button:not(:disabled) {
   cursor: pointer;
 }

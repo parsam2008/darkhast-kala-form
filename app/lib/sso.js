@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { isValidUsername, normalizeUsername } from "@/app/lib/username";
+import { getSsoRedirectUris } from "./sso-redirects.mjs";
 
 export const SSO_ISSUER = process.env.SSO_ISSUER ||
   (process.env.NODE_ENV === "production" ? "" : "https://auth-dev.daricdp.ir/realms/dev");
@@ -12,13 +13,19 @@ export const SSO_ID_TOKEN_COOKIE = "darkhast_sso_id_token";
 
 export const getSsoConfig = () => {
   const clientSecret = process.env.SSO_CLIENT_SECRET;
-  const redirectUri = process.env.SSO_REDIRECT_URI;
-  if (!clientSecret || !redirectUri) {
-    throw new Error("SSO_CLIENT_SECRET and SSO_REDIRECT_URI must be configured");
+  const isProduction = process.env.NODE_ENV === "production";
+  const configuredRedirectUri = process.env.SSO_REDIRECT_URI;
+  if (!clientSecret || (isProduction && !configuredRedirectUri)) {
+    throw new Error("SSO_CLIENT_SECRET and production SSO_REDIRECT_URI must be configured");
   }
+  const { redirectUri, postLogoutRedirectUri } = getSsoRedirectUris(
+    isProduction,
+    configuredRedirectUri,
+    process.env.SSO_POST_LOGOUT_REDIRECT_URI,
+  );
   const isAllowedRedirect = (value) => {
     const url = new URL(value);
-    return process.env.NODE_ENV !== "production" || url.protocol === "https:" ||
+    return !isProduction || url.protocol === "https:" ||
       ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   };
   const parsed = z.object({
@@ -29,7 +36,7 @@ export const getSsoConfig = () => {
   }).parse({
     issuer: SSO_ISSUER,
     redirectUri,
-    postLogoutRedirectUri: process.env.SSO_POST_LOGOUT_REDIRECT_URI || new URL("/", redirectUri).toString(),
+    postLogoutRedirectUri,
     clientSecret,
   });
   return parsed;

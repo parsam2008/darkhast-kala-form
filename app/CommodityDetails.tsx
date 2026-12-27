@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import FieldError from "./FieldError";
+import { formatPriceRange } from "./lib/price-currency";
+import type { PriceCurrency } from "./lib/price-currency";
 
 type CommodityDetailsInitialValues = {
   commodityDescription?: string;
   quantity?: number | string;
   priceRange?: string;
+  priceCurrency?: PriceCurrency;
   commodityUsage?: string;
   productLink?: string;
   emallsProductLink?: string;
@@ -36,15 +39,6 @@ const emallsFieldLabels: Record<string, string> = {
   shop: "فروشگاه",
   shopname: "نام فروشگاه",
   shop_name: "نام فروشگاه",
-};
-
-const toAsciiDigits = (value: string) =>
-  value.replace(/[۰-۹]/g, (ch) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(ch)));
-
-const formatPriceRange = (value: string): string => {
-  const digits = toAsciiDigits(value.replace(/[,\u066B\u066C]/g, ""));
-  if (!digits || /\D/.test(digits)) return value;
-  return Number(digits).toLocaleString("en-US");
 };
 
 const emallsLabel = (key: string) => emallsFieldLabels[key.toLowerCase()] ?? key.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ");
@@ -322,31 +316,77 @@ const CommodityDetails = ({ initialValues = {}, errors = {}, onFieldChange = () 
             >
               {column.label}
             </label>
-            <input
-              id={column.name}
-              type={column.type}
-              name={column.name}
-              defaultValue={column.name === "commodityDescription" ? undefined : initialValues[column.name as keyof CommodityDetailsInitialValues]}
-              value={column.name === "commodityDescription" ? commodityDescription : undefined}
-              onChange={column.name === "commodityDescription" ? (event) => setCommodityDescription(event.target.value) : undefined}
-              placeholder={column.label}
-              aria-invalid={Boolean(errors[column.name])}
-              aria-describedby={errors[column.name] ? `error-${column.name}` : undefined}
-              onInput={(event) => {
-                const target = event.target as HTMLInputElement;
-                if (column.name === "priceRange") {
-                  target.value = formatPriceRange(target.value);
-                }
-                onFieldChange(column.name);
-              }}
-              min={column.name === "quantity" ? 1 : undefined}
-              step={column.name === "quantity" ? 1 : undefined}
-              inputMode={column.name === "quantity" ? "numeric" : undefined}
-              onKeyDown={column.name === "quantity" ? (event) => {
-                if (["e", "E", "+", "-", ".", ","].includes(event.key)) event.preventDefault();
-              } : undefined}
-              className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm outline-none transition focus:bg-white focus:shadow-[0_0_0_4px_rgba(191,0,22,0.08)] ${errors[column.name] ? "border-rose-400 focus:border-rose-500" : "border-slate-200 focus:border-[#BF0016]"}`}
-            />
+            {column.name === "priceRange" ? (
+              <div className="flex min-w-0 gap-2">
+                <input
+                  id={column.name}
+                  type={column.type}
+                  name={column.name}
+                  defaultValue={initialValues.priceRange}
+                  placeholder={column.label}
+                  dir="ltr"
+                  inputMode="numeric"
+                  aria-invalid={Boolean(errors[column.name])}
+                  aria-describedby={errors[column.name] ? `error-${column.name}` : undefined}
+                  onInput={(event) => {
+                    const target = event.target as HTMLInputElement;
+                    target.value = formatPriceRange(target.value);
+                    onFieldChange(column.name);
+                  }}
+                  className={`price-range-amount h-12 min-w-0 flex-1 rounded-xl border bg-slate-50 px-3 text-left text-sm font-medium tabular-nums outline-none transition placeholder:text-right placeholder:font-normal focus:bg-white focus:shadow-[0_0_0_4px_rgba(191,0,22,0.08)] ${errors[column.name] ? "border-rose-400 focus:border-rose-500" : "border-slate-200 focus:border-[#BF0016]"}`}
+                />
+                <label htmlFor="priceCurrency" className="sr-only">
+                  واحد پول حدود قیمت
+                </label>
+                <div className="relative w-28 shrink-0">
+                  <select
+                    id="priceCurrency"
+                    name="priceCurrency"
+                    defaultValue={initialValues.priceCurrency ?? "IRT"}
+                    onChange={() => onFieldChange("priceCurrency")}
+                    aria-invalid={Boolean(errors.priceCurrency)}
+                    aria-describedby={errors.priceCurrency ? "error-priceCurrency" : undefined}
+                    className={`h-12 w-full appearance-none rounded-xl border bg-gradient-to-br from-white to-slate-50 py-2 pl-8 pr-2 text-xs font-bold text-slate-700 shadow-sm outline-none transition hover:border-slate-300 focus:border-[#BF0016] focus:shadow-[0_0_0_4px_rgba(191,0,22,0.08)] ${errors.priceCurrency ? "border-rose-400" : "border-slate-200"}`}
+                  >
+                    <option value="IRT">تومان · IRT</option>
+                    <option value="IRR">ریال · IRR</option>
+                    <option value="USD">دلار · USD</option>
+                    <option value="EUR">یورو · EUR</option>
+                  </select>
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#BF0016]"
+                  >
+                    <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+              </div>
+            ) : (
+              <input
+                id={column.name}
+                type={column.type}
+                name={column.name}
+                defaultValue={column.name === "commodityDescription" ? undefined : initialValues[column.name as keyof CommodityDetailsInitialValues]}
+                value={column.name === "commodityDescription" ? commodityDescription : undefined}
+                onChange={column.name === "commodityDescription" ? (event) => setCommodityDescription(event.target.value) : undefined}
+                placeholder={column.label}
+                aria-invalid={Boolean(errors[column.name])}
+                aria-describedby={errors[column.name] ? `error-${column.name}` : undefined}
+                onInput={() => onFieldChange(column.name)}
+                min={column.name === "quantity" ? 1 : undefined}
+                step={column.name === "quantity" ? 1 : undefined}
+                inputMode={column.name === "quantity" ? "numeric" : undefined}
+                onKeyDown={column.name === "quantity" ? (event) => {
+                  if (["e", "E", "+", "-", ".", ","].includes(event.key)) event.preventDefault();
+                } : undefined}
+                className={`h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm outline-none transition focus:bg-white focus:shadow-[0_0_0_4px_rgba(191,0,22,0.08)] ${errors[column.name] ? "border-rose-400 focus:border-rose-500" : "border-slate-200 focus:border-[#BF0016]"}`}
+              />
+            )}
+            {column.name === "priceRange" && (
+              <FieldError id="error-priceCurrency" message={errors.priceCurrency} />
+            )}
             <FieldError id={`error-${column.name}`} message={errors[column.name]} />
           </div>
         ))}

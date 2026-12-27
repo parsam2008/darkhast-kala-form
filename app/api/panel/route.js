@@ -66,6 +66,7 @@ const toRecentRequest = (request) => ({
   requestUnit: request.requestUnit,
   quantity: request.quantity,
   priceRange: request.priceRange,
+  priceCurrency: request.priceCurrency,
   status: normalizeStatus(request.status),
   createdAt: request.createdAt,
 });
@@ -96,7 +97,7 @@ export async function GET(request) {
 
     const requests = await Request.find({ owner: userId })
       .select(
-        "commodityDescription requestUnit quantity priceRange status createdAt",
+        "commodityDescription requestUnit quantity priceRange priceCurrency status createdAt",
       )
       .sort({ createdAt: -1 })
       .lean();

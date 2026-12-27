@@ -76,6 +76,12 @@ const validateRequestData = (data) => {
   if (data.quantity !== undefined && String(data.quantity).length > 12) {
     return { error: "تعداد واردشده معتبر نیست." };
   }
+  if (
+    data.priceCurrency !== undefined &&
+    !["USD", "EUR", "IRR", "IRT"].includes(data.priceCurrency)
+  ) {
+    return { error: "واحد پول حدود قیمت معتبر نیست." };
+  }
 
   const quantity = Number(data.quantity);
   const requestDate = new Date(`${data.requestDate}T00:00:00.000Z`);
@@ -117,6 +123,7 @@ const validateRequestData = (data) => {
       commodityDescription: data.commodityDescription.trim(),
       quantity,
       priceRange: data.priceRange.trim(),
+      priceCurrency: data.priceCurrency || "IRT",
       commodityUsage: data.commodityUsage.trim(),
       productLink,
       emallsProductLink,

@@ -1,4 +1,5 @@
 import type { WorkflowHistoryEntry } from "../lib/workflow";
+import type { PriceCurrency } from "../lib/price-currency";
 
 export type PanelWorkflowRequest = {
   _id: string;
@@ -7,6 +8,7 @@ export type PanelWorkflowRequest = {
   requestDate: string | null;
   quantity: number;
   priceRange: string;
+  priceCurrency?: PriceCurrency;
   commodityUsage: string;
   productLink: string;
   emallsProductLink: string;

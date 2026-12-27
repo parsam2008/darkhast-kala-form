@@ -9,6 +9,7 @@ import Link from "next/link";
 import SuccessDialog from "./SuccessDialog";
 import { useAuthSession } from "./auth/AuthProvider";
 import { getRequestFormErrors, type RequestFormFieldErrors } from "./lib/request-form-schema";
+import type { PriceCurrency } from "./lib/price-currency";
 
 type EditableRequest = {
   requestUnit: string;
@@ -16,6 +17,7 @@ type EditableRequest = {
   commodityDescription: string;
   quantity: number;
   priceRange: string;
+  priceCurrency?: PriceCurrency;
   commodityUsage: string;
   productLink?: string;
   emallsProductLink?: string;
@@ -106,7 +108,8 @@ const Form = ({ initialEditId = "" }: { initialEditId?: string }) => {
     const formValue = {
       requestUnit: value("requestUnit"), requestDate: value("requestDate"),
       commodityDescription: value("commodityDescription"), quantity: value("quantity"),
-      priceRange: value("priceRange"), commodityUsage: value("commodityUsage"),
+      priceRange: value("priceRange"), priceCurrency: value("priceCurrency"),
+      commodityUsage: value("commodityUsage"),
       productLink: value("productLink"), emallsProductLink: value("emallsProductLink"),
       additionalDetails: value("additionalDetails"),
       confirmations: {

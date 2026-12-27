@@ -6,6 +6,7 @@ import {
   formatRequestDate,
   getRequestCode,
 } from "./requestFormatting";
+import { formatPriceWithCurrency } from "../lib/price-currency";
 
 type RequestRowProps = {
   request: RequestFields;
@@ -81,7 +82,7 @@ const RequestRow = ({
 
           <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
             <StatBox label="تعداد" value={formatCount(request.quantity)} />
-            <StatBox label="حدود قیمت" value={request.priceRange || "—"} />
+            <StatBox label="حدود قیمت" value={formatPriceWithCurrency(request.priceRange, request.priceCurrency) || "—"} />
             <StatBox label="کاربرد" value={request.commodityUsage || "—"} />
           </dl>
         </div>

@@ -36,6 +36,12 @@ const requestSchema = new Schema(
     commodityDescription: { type: String, required: true, trim: true },
     quantity: { type: Number, required: true, min: 1 },
     priceRange: { type: String, required: true, trim: true },
+    priceCurrency: {
+      type: String,
+      enum: ["USD", "EUR", "IRR", "IRT"],
+      required: true,
+      default: "IRT",
+    },
     commodityUsage: { type: String, required: true, trim: true },
     productLink: { type: String, trim: true, default: "" },
     emallsProductLink: { type: String, trim: true, default: "" },
@@ -75,6 +81,7 @@ if (
   (!mongoose.models.Request.schema.path("owner") ||
     !mongoose.models.Request.schema.path("productLink") ||
     !mongoose.models.Request.schema.path("emallsProductLink") ||
+    !mongoose.models.Request.schema.path("priceCurrency") ||
     !mongoose.models.Request.schema.path("status") ||
     !mongoose.models.Request.schema.path("workflow"))
 ) {

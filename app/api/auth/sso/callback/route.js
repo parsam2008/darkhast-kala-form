@@ -40,8 +40,8 @@ const ssoTokenSchema = z.object({
   id_token: z.string().min(1).optional(),
 }).passthrough();
 
-const redirectToAuthError = (request, code) =>
-  clearSsoCookies(NextResponse.redirect(new URL(`/auth?error=${code}`, request.url), 303));
+const redirectToAuthError = (request, code, baseUrl = request.url) =>
+  clearSsoCookies(NextResponse.redirect(new URL(`/auth?error=${code}`, baseUrl), 303));
 
 const syncUser = async (userinfo) => {
   const subject = typeof userinfo.sub === "string" ? userinfo.sub : "";
@@ -97,6 +97,16 @@ const syncUser = async (userinfo) => {
 };
 
 export async function GET(request) {
+  let ssoConfig;
+  try {
+    ssoConfig = getSsoConfig();
+  } catch (error) {
+    console.error("Company SSO callback configuration failed:", error);
+    return redirectToAuthError(request, "sso_config");
+  }
+  const { clientSecret, redirectUri, issuer } = ssoConfig;
+  const redirectToError = (code) =>
+    redirectToAuthError(request, code, redirectUri);
   const parameters = request.nextUrl.searchParams;
   const code = parameters.get("code");
   const state = parameters.get("state");
@@ -104,13 +114,12 @@ export async function GET(request) {
   const verifier = request.cookies.get(SSO_VERIFIER_COOKIE)?.value;
   const returnTo = safeReturnTo(request.cookies.get(SSO_RETURN_TO_COOKIE)?.value);
 
-  if (parameters.has("error")) return redirectToAuthError(request, "sso_provider");
-  if (!code || !state) return redirectToAuthError(request, "sso_code");
-  if (!storedState || state !== storedState) return redirectToAuthError(request, "sso_state");
-  if (!verifier) return redirectToAuthError(request, "sso_pkce");
+  if (parameters.has("error")) return redirectToError("sso_provider");
+  if (!code || !state) return redirectToError("sso_code");
+  if (!storedState || state !== storedState) return redirectToError("sso_state");
+  if (!verifier) return redirectToError("sso_pkce");
 
   try {
-    const { clientSecret, redirectUri, issuer } = getSsoConfig();
     const tokenBody = new URLSearchParams({
       grant_type: "authorization_code",
       client_id: SSO_CLIENT_ID,
@@ -129,12 +138,12 @@ export async function GET(request) {
     const rawTokenData = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok) {
       console.error("Company SSO code exchange rejected:", tokenResponse.status, "provider_error");
-      return redirectToAuthError(request, "sso_token");
+      return redirectToError("sso_token");
     }
     const tokenResult = ssoTokenSchema.safeParse(rawTokenData);
     if (!tokenResult.success) {
       console.error("Company SSO token response was invalid");
-      return redirectToAuthError(request, "sso_token");
+      return redirectToError("sso_token");
     }
     const tokenData = tokenResult.data;
 
@@ -145,12 +154,12 @@ export async function GET(request) {
     });
     if (!userinfoResponse.ok) {
       console.error("Company SSO userinfo failed with status:", userinfoResponse.status);
-      return redirectToAuthError(request, "sso_profile");
+      return redirectToError("sso_profile");
     }
     const userinfoResult = ssoUserInfoSchema.safeParse(await userinfoResponse.json());
     if (!userinfoResult.success) {
       console.error("Company SSO userinfo response was invalid");
-      return redirectToAuthError(request, "sso_profile");
+      return redirectToError("sso_profile");
     }
     const userinfo = userinfoResult.data;
 
@@ -160,9 +169,9 @@ export async function GET(request) {
       user = await syncUser(userinfo);
     } catch (error) {
       console.error("Company SSO user sync failed:", error);
-      return redirectToAuthError(request, "sso_sync");
+      return redirectToError("sso_sync");
     }
-    const response = NextResponse.redirect(new URL(returnTo, request.url), 303);
+    const response = NextResponse.redirect(new URL(returnTo, redirectUri), 303);
     response.cookies.set(
       SESSION_COOKIE_NAME,
       createSessionToken(user.id, false),
@@ -177,6 +186,6 @@ export async function GET(request) {
     return clearSsoCookies(response);
   } catch (error) {
     console.error("Company SSO callback failed:", error);
-    return redirectToAuthError(request, "sso_callback");
+    return redirectToError("sso_callback");
   }
 }

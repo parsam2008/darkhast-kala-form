@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRICE_CURRENCIES } from "./price-currency";
 
 const requiredText = (label: string) =>
   z.string().trim().min(1, `${label} را وارد کنید.`);
@@ -17,6 +18,7 @@ export const requestFormSchema = z.object({
   commodityDescription: requiredText("شرح کالا یا خدمات"),
   quantity: z.string().trim().regex(/^[1-9]\d*$/, "تعداد باید یک عدد صحیح بزرگ‌تر از صفر باشد."),
   priceRange: requiredText("حدود قیمت"),
+  priceCurrency: z.enum(PRICE_CURRENCIES),
   commodityUsage: requiredText("کاربرد کالا"),
   productLink: optionalHttpUrl,
   emallsProductLink: optionalHttpUrl,

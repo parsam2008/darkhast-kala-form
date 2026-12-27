@@ -34,7 +34,10 @@ export default function AuthForm() {
       returnTo?.startsWith("/") && !returnTo.startsWith("//") && !returnTo.includes("\\")
         ? returnTo
         : "/panel";
-    const url = new URL("/api/auth/sso/start", window.location.origin);
+    const origin = process.env.NODE_ENV === "production"
+      ? window.location.origin
+      : "http://localhost:3000";
+    const url = new URL("/api/auth/sso/start", origin);
     url.searchParams.set("returnTo", destination);
     setIsRedirecting(true);
     window.location.assign(url.toString());

@@ -1,3 +1,5 @@
+import type { PriceCurrency } from "../lib/price-currency";
+
 export type PanelStatus = "active" | "completed" | "cancelled";
 
 export type PanelUser = {
@@ -20,6 +22,7 @@ export type PanelRecentRequest = {
   requestUnit: string;
   quantity: number;
   priceRange: string;
+  priceCurrency?: PriceCurrency;
   status: PanelStatus;
   createdAt?: string | null;
 };

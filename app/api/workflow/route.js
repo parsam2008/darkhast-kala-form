@@ -51,6 +51,7 @@ const serializeWorkflowRequest = (request) => ({
   requestDate: toIso(request.requestDate),
   quantity: request.quantity,
   priceRange: request.priceRange,
+  priceCurrency: request.priceCurrency,
   commodityUsage: request.commodityUsage,
   productLink: request.productLink || "",
   emallsProductLink: request.emallsProductLink || "",
