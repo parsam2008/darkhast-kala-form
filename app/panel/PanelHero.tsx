@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PanelStats, PanelUser } from "./types";
-import { formatCount, formatFullDate, getGreeting } from "./panelFormatting";
+import { formatCount, getGreeting } from "./panelFormatting";
 import PanelIcon from "./PanelIcon";
 
 type PanelHeroProps = {
@@ -73,12 +73,6 @@ const PanelHero = ({ user, stats }: PanelHeroProps) => {
               <h1 className="break-words text-[26px] font-bold leading-tight sm:text-4xl">
                 {user.username}
               </h1>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-rose-100/75">
-                <PanelIcon name="calendar" className="h-3.5 w-3.5" />
-                {user.joinedAt
-                  ? `عضو از ${formatFullDate(user.joinedAt)}`
-                  : "عضو سامانه درخواست کالا"}
-              </p>
             </div>
           </div>
 
