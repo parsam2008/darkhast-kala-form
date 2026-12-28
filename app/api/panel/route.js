@@ -87,9 +87,6 @@ export async function GET(request) {
     );
   }
 
-  const fromRaw = request.nextUrl.searchParams.get("from");
-  const fromDate = fromRaw ? new Date(`${fromRaw}T00:00:00.000Z`) : null;
-
   try {
     await connectDB();
 
@@ -98,12 +95,7 @@ export async function GET(request) {
       return jsonResponse({ message: "حساب کاربری پیدا نشد." }, 404);
     }
 
-    const requestFilter = { owner: userId };
-    if (fromDate && !Number.isNaN(fromDate.getTime())) {
-      requestFilter.createdAt = { $gte: fromDate };
-    }
-
-    const requests = await Request.find(requestFilter)
+    const requests = await Request.find({ owner: userId })
       .select(
         "commodityDescription requestUnit quantity priceRange priceCurrency status createdAt",
       )

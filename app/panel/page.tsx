@@ -12,7 +12,6 @@ import AccountCard from "./AccountCard";
 import PanelSkeleton from "./PanelSkeleton";
 import PanelIcon from "./PanelIcon";
 import WorkflowInbox from "./WorkflowInbox";
-import { formatFullDate } from "./panelFormatting";
 
 type PanelViewState = "loading" | "ready" | "unauthenticated" | "error";
 
@@ -21,7 +20,6 @@ export default function PanelPage() {
   const [viewState, setViewState] = useState<PanelViewState>("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [retryCount, setRetryCount] = useState(0);
-  const [fromDate, setFromDate] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -30,11 +28,7 @@ export default function PanelPage() {
       setViewState("loading");
       setErrorMessage("");
       try {
-        const params = new URLSearchParams();
-        if (fromDate) params.set("from", fromDate);
-        const response = await fetch(`/api/panel?${params.toString()}`, {
-          cache: "no-store",
-        });
+        const response = await fetch("/api/panel", { cache: "no-store" });
         const payload = await response.json();
         if (response.status === 401) {
           if (active) setViewState("unauthenticated");
@@ -63,7 +57,7 @@ export default function PanelPage() {
     return () => {
       active = false;
     };
-  }, [retryCount, fromDate]);
+  }, [retryCount]);
 
   if (viewState === "loading") {
     return <PanelSkeleton />;
@@ -120,32 +114,6 @@ export default function PanelPage() {
   return (
     <div className="space-y-4 sm:space-y-5">
       <PanelHero user={data.user} stats={data.stats} />
-
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-        <span className="text-[11px] font-bold text-[#BF0016]">فیلتر درخواست‌ها</span>
-        <span className="text-xs text-slate-600">از تاریخ:</span>
-        <input
-          type="date"
-          value={fromDate}
-          onChange={(event) => setFromDate(event.target.value)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0016]"
-        />
-        {fromDate && (
-          <button
-            type="button"
-            onClick={() => setFromDate("")}
-            className="min-h-10 rounded-lg px-3 text-xs font-bold text-red-700 transition-colors hover:bg-red-50"
-          >
-            پاکسازی
-          </button>
-        )}
-      </div>
-
-      {fromDate && (
-        <p className="mx-auto max-w-xs mt-2 text-xs text-slate-500">
-          نمایش درخواست‌ها از تاریخ {formatFullDate(fromDate)} به بعد
-        </p>
-      )}
 
       <WorkflowInbox />
 
