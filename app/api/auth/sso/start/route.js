@@ -2,6 +2,7 @@ import { randomBytes, createHash } from "node:crypto";
 import {
   getSsoConfig,
   getSsoCookieOptions,
+  getRequestOrigin,
   safeReturnTo,
   SSO_CLIENT_ID,
   SSO_RETURN_TO_COOKIE,
@@ -14,10 +15,10 @@ export async function GET(request) {
   let redirectUri;
   let issuer;
   try {
-    ({ redirectUri, issuer } = getSsoConfig());
+    ({ redirectUri, issuer } = getSsoConfig(request));
   } catch (error) {
     console.error("Could not start company SSO:", error);
-    return NextResponse.redirect(new URL("/auth?error=sso_config", request.url));
+    return NextResponse.redirect(new URL("/auth?error=sso_config", getRequestOrigin(request)));
   }
 
   const requestUrl = new URL(request.url);
@@ -36,7 +37,7 @@ export async function GET(request) {
   }).toString();
 
   const response = NextResponse.redirect(authorizationUrl);
-  const cookieOptions = getSsoCookieOptions();
+  const cookieOptions = getSsoCookieOptions(request);
   response.cookies.set(SSO_STATE_COOKIE, state, cookieOptions);
   response.cookies.set(SSO_VERIFIER_COOKIE, verifier, cookieOptions);
   response.cookies.set(

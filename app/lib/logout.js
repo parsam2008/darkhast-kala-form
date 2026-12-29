@@ -6,8 +6,8 @@ import {
   SSO_VERIFIER_COOKIE,
 } from "./sso.js";
 
-export function clearLoginCookies(response) {
-  const options = { ...getSessionCookieOptions(false), maxAge: 0 };
+export function clearLoginCookies(response, request) {
+  const options = { ...getSessionCookieOptions(request, false), maxAge: 0 };
   for (const name of [
     SESSION_COOKIE_NAME,
     SSO_ID_TOKEN_COOKIE,

@@ -127,7 +127,7 @@ export const createLoginHandler = ({
         response,
         SESSION_COOKIE_NAME,
         createToken(user.id, false),
-        cookieOptions(false),
+        cookieOptions(request, false),
       );
       return response;
     } catch (error) {

@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getSsoRedirectUris } from "./sso-redirects.mjs";
 
-test("development SSO redirects use localhost instead of forwarded origins", () => {
+test("development SSO redirects use the configured app origin", () => {
   assert.deepEqual(
     getSsoRedirectUris(
       false,
-      "https://forwarded.example/api/auth/sso/callback",
-      "https://forwarded.example/",
+      "http://192.168.13.43:3000/api/auth/sso/callback",
+      "http://192.168.13.43:3000/",
     ),
     {
-      redirectUri: "http://localhost:3000/api/auth/sso/callback",
-      postLogoutRedirectUri: "http://localhost:3000/",
+      redirectUri: "http://192.168.13.43:3000/api/auth/sso/callback",
+      postLogoutRedirectUri: "http://192.168.13.43:3000/",
     },
   );
 });

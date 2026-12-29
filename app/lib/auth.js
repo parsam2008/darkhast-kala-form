@@ -9,10 +9,36 @@ const sessionPayloadSchema = z.object({
 }).strict();
 const sessionTokenSchema = z.string().regex(/^[a-f\d]{24}\.\d+\.[A-Za-z0-9_-]+$/i);
 
-export const getSessionCookieOptions = (rememberMe) => {
+const parseBoolean = (value, fallback) => {
+  if (value === undefined || value === null || value === "") return fallback;
+  return ["true", "1", "yes", "on"].includes(String(value).toLowerCase());
+};
+
+const isSecureRequest = (request) => {
+  if (!request) return false;
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  if (forwardedProto) {
+    return forwardedProto.split(",")[0].trim().toLowerCase() === "https";
+  }
+  return request.headers.get("x-forwarded-ssl")?.toLowerCase() === "on";
+};
+
+export const shouldUseSecureCookies = (request) => {
+  const explicit = process.env.SESSION_COOKIE_SECURE;
+  if (explicit !== undefined && explicit !== "") {
+    return parseBoolean(explicit, false);
+  }
+  if (process.env.NODE_ENV !== "production") return false;
+  // Behind a TLS proxy the original protocol is not visible to the app, so
+  // fall back to the forwarding headers instead of assuming an HTTPS origin.
+  if (!request) return true;
+  return isSecureRequest(request);
+};
+
+export const getSessionCookieOptions = (request, rememberMe) => {
   const options = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookies(request),
     sameSite: "lax",
     path: "/",
   };

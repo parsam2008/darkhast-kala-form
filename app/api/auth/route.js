@@ -27,7 +27,7 @@ export async function GET(request) {
       const response = jsonResponse({ user: null });
       if (token) {
         response.cookies.set(SESSION_COOKIE_NAME, "", {
-          ...getSessionCookieOptions(false),
+          ...getSessionCookieOptions(request, false),
           maxAge: 0,
         });
       }
@@ -39,7 +39,7 @@ export async function GET(request) {
     if (!user) {
       const response = jsonResponse({ user: null });
       response.cookies.set(SESSION_COOKIE_NAME, "", {
-        ...getSessionCookieOptions(false),
+        ...getSessionCookieOptions(request, false),
         maxAge: 0,
       });
       return response;
@@ -55,6 +55,6 @@ export async function GET(request) {
   }
 }
 
-export async function DELETE() {
-  return clearLoginCookies(jsonResponse({ message: "از حساب خارج شدید." }));
+export async function DELETE(request) {
+  return clearLoginCookies(jsonResponse({ message: "از حساب خارج شدید." }), request);
 }

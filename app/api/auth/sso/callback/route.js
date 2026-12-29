@@ -17,8 +17,8 @@ import { syncKeycloakUser } from "@/app/lib/keycloak-user-sync";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 
-const clearSsoCookies = (response) => {
-  const options = { ...getSsoCookieOptions(), maxAge: 0 };
+const clearSsoCookies = (request, response) => {
+  const options = { ...getSsoCookieOptions(request), maxAge: 0 };
   response.cookies.set(SSO_STATE_COOKIE, "", options);
   response.cookies.set(SSO_VERIFIER_COOKIE, "", options);
   response.cookies.set(SSO_RETURN_TO_COOKIE, "", options);
@@ -37,12 +37,12 @@ const ssoTokenSchema = z.object({
 }).passthrough();
 
 const redirectToAuthError = (request, code, baseUrl = request.url) =>
-  clearSsoCookies(NextResponse.redirect(new URL(`/auth?error=${code}`, baseUrl), 303));
+  clearSsoCookies(request, NextResponse.redirect(new URL(`/auth?error=${code}`, baseUrl), 303));
 
 export async function GET(request) {
   let ssoConfig;
   try {
-    ssoConfig = getSsoConfig();
+    ssoConfig = getSsoConfig(request);
   } catch (error) {
     console.error("Company SSO callback configuration failed:", error);
     return redirectToAuthError(request, "sso_config");
@@ -118,9 +118,9 @@ export async function GET(request) {
     response.cookies.set(
       SESSION_COOKIE_NAME,
       createSessionToken(user.id, false),
-      getSessionCookieOptions(false),
+      getSessionCookieOptions(request, false),
     );
-    return clearSsoCookies(response);
+    return clearSsoCookies(request, response);
   } catch (error) {
     console.error("Company SSO callback failed:", error);
     return redirectToError("sso_callback");
