@@ -1,7 +1,9 @@
-import { createHash } from "node:crypto";
 import { z } from "zod";
-import { isValidUsername, normalizeUsername } from "@/app/lib/username";
+import { safeReturnTo } from "./auth-redirects.mjs";
 import { getSsoRedirectUris } from "./sso-redirects.mjs";
+import { makeSsoUsername } from "./sso-user-utils.mjs";
+
+export { makeSsoUsername, safeReturnTo };
 
 export const SSO_ISSUER = process.env.SSO_ISSUER ||
   (process.env.NODE_ENV === "production" ? "" : "https://auth-dev.daricdp.ir/realms/dev");
@@ -42,6 +44,24 @@ export const getSsoConfig = () => {
   return parsed;
 };
 
+export const getSsoDirectGrantConfig = ({
+  issuer = SSO_ISSUER,
+  clientId = SSO_CLIENT_ID,
+  clientSecret = process.env.SSO_CLIENT_SECRET,
+} = {}) => {
+  const parsed = z.object({
+    issuer: z.url({ protocol: /^https$/ }).transform((value) => value.replace(/\/$/, "")),
+    clientId: z.string().min(1),
+    clientSecret: z.string().min(1),
+  }).parse({
+    issuer,
+    clientId,
+    clientSecret,
+  });
+
+  return parsed;
+};
+
 export const getSsoCookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
@@ -49,23 +69,3 @@ export const getSsoCookieOptions = () => ({
   path: "/",
   maxAge: 10 * 60,
 });
-
-export const safeReturnTo = (value) =>
-  typeof value === "string" &&
-  value.startsWith("/") &&
-  !value.startsWith("//") &&
-  !value.includes("\\")
-    ? value
-    : "/panel";
-
-export const makeSsoUsername = (userinfo) => {
-  const subject = String(userinfo.sub || "");
-  const source = userinfo.preferred_username || userinfo.username || userinfo.email || "";
-  const normalized = normalizeUsername(source)
-    .replace(/[^\p{L}\p{N}._-]+/gu, "-")
-    .replace(/^[._-]+|[._-]+$/g, "")
-    .slice(0, 32);
-  if (isValidUsername(normalized)) return normalized;
-  const suffix = createHash("sha256").update(subject).digest("hex").slice(0, 20);
-  return `sso-${suffix}`;
-};

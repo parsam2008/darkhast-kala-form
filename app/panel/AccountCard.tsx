@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useAuthSession } from "../auth/AuthProvider";
 import type { PanelUser } from "./types";
 import { formatFullDate } from "./panelFormatting";
@@ -22,32 +20,8 @@ const QUICK_LINKS = [
 ];
 
 const AccountCard = ({ user }: AccountCardProps) => {
-  const router = useRouter();
-  const { setSignedOut } = useAuthSession();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
+  const { signOut: handleLogout, loggingOut: isLoggingOut, logoutError } = useAuthSession();
   const initial = Array.from(user.username)[0]?.toUpperCase() ?? "؟";
-
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-    setLogoutError("");
-    try {
-      const response = await fetch("/api/auth", { method: "DELETE" });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "خروج از حساب ناموفق بود.");
-      }
-      setSignedOut();
-      router.push("/");
-      router.refresh();
-    } catch (error) {
-      setLogoutError(
-        error instanceof Error ? error.message : "خروج از حساب ناموفق بود.",
-      );
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
 
   return (
     <aside className="flex h-full flex-col overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_16px_40px_-32px_rgba(15,23,42,0.7)]">

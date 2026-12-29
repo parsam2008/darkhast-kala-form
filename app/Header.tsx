@@ -11,10 +11,9 @@ export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-  const { user, status, error: sessionError } = useAuthSession();
+  const { user, status, error, signOut, loggingOut, logoutError } = useAuthSession();
   const authLoading = status === "checking";
-  const authError = sessionError;
+  const authError = logoutError || error;
   const userInitial = user ? (Array.from(user.username)[0]?.toUpperCase() ?? "؟") : "";
   const returnTo = pathname === "/auth" ? "/" : pathname;
   const signInHref = `/auth?returnTo=${encodeURIComponent(returnTo)}`;
@@ -58,9 +57,8 @@ export default function Header() {
   }, [onScroll]);
 
   const handleLogout = () => {
-    setLoggingOut(true);
     closeMenu();
-    window.location.assign("/api/auth/sso/logout");
+    void signOut();
   };
 
   const requestsActive = pathname === "/Show-Requests";

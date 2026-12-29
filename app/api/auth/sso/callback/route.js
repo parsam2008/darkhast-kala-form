@@ -7,16 +7,13 @@ import {
 import {
   getSsoConfig,
   getSsoCookieOptions,
-  makeSsoUsername,
   safeReturnTo,
   SSO_CLIENT_ID,
-  SSO_ID_TOKEN_COOKIE,
   SSO_RETURN_TO_COOKIE,
   SSO_STATE_COOKIE,
   SSO_VERIFIER_COOKIE,
 } from "@/app/lib/sso";
-import User from "@/app/models/User";
-import { createHash } from "node:crypto";
+import { syncKeycloakUser } from "@/app/lib/keycloak-user-sync";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 
@@ -37,64 +34,10 @@ const ssoUserInfoSchema = z.object({
 }).passthrough();
 const ssoTokenSchema = z.object({
   access_token: z.string().min(1),
-  id_token: z.string().min(1).optional(),
 }).passthrough();
 
 const redirectToAuthError = (request, code, baseUrl = request.url) =>
   clearSsoCookies(NextResponse.redirect(new URL(`/auth?error=${code}`, baseUrl), 303));
-
-const syncUser = async (userinfo) => {
-  const subject = typeof userinfo.sub === "string" ? userinfo.sub : "";
-  if (!subject) throw new Error("Company SSO returned no subject");
-
-  const profile = {
-    email: typeof userinfo.email === "string" ? userinfo.email.trim().toLowerCase() : undefined,
-    displayName:
-      typeof userinfo.name === "string"
-        ? userinfo.name.trim().slice(0, 120)
-        : undefined,
-  };
-
-  const existingSsoUser = await User.findOne({ ssoSubject: subject }).select("+ssoSubject");
-  if (existingSsoUser) {
-    if (profile.email && existingSsoUser.email !== profile.email) existingSsoUser.email = profile.email;
-    if (profile.displayName && existingSsoUser.displayName !== profile.displayName) existingSsoUser.displayName = profile.displayName;
-    if (existingSsoUser.isModified()) await existingSsoUser.save();
-    return existingSsoUser;
-  }
-
-  const preferredUsername = makeSsoUsername(userinfo);
-  let user = await User.findOne({ username: preferredUsername }).select("+ssoSubject");
-  if (user?.ssoSubject && user.ssoSubject !== subject) {
-    const suffix = createHash("sha256").update(subject).digest("hex").slice(0, 20);
-    user = await User.findOne({ username: `sso-${suffix}` }).select("+ssoSubject");
-  }
-
-  if (user) {
-    if (user.ssoSubject && user.ssoSubject !== subject) {
-      throw new Error("SSO username could not be linked safely");
-    }
-    user.ssoSubject = subject;
-    if (profile.email && user.email !== profile.email) user.email = profile.email;
-    if (profile.displayName && user.displayName !== profile.displayName) user.displayName = profile.displayName;
-    if (user.isModified()) await user.save();
-    return user;
-  }
-
-  try {
-    return await User.create({
-      username: preferredUsername,
-      ssoSubject: subject,
-      ...profile,
-    });
-  } catch (error) {
-    if (error?.code === 11000) {
-      const concurrentUser = await User.findOne({ ssoSubject: subject }).select("+ssoSubject");
-      if (concurrentUser) return concurrentUser;
-    }
-    throw error;
-  }
-};
 
 export async function GET(request) {
   let ssoConfig;
@@ -166,7 +109,7 @@ export async function GET(request) {
     let user;
     try {
       await connectDB();
-      user = await syncUser(userinfo);
+      user = await syncKeycloakUser(userinfo);
     } catch (error) {
       console.error("Company SSO user sync failed:", error);
       return redirectToError("sso_sync");
@@ -177,12 +120,6 @@ export async function GET(request) {
       createSessionToken(user.id, false),
       getSessionCookieOptions(false),
     );
-    if (typeof tokenData.id_token === "string") {
-      response.cookies.set(SSO_ID_TOKEN_COOKIE, tokenData.id_token, {
-        ...getSessionCookieOptions(false),
-        maxAge: 12 * 60 * 60,
-      });
-    }
     return clearSsoCookies(response);
   } catch (error) {
     console.error("Company SSO callback failed:", error);

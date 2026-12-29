@@ -212,7 +212,7 @@ const Form = ({ initialEditId = "" }: { initialEditId?: string }) => {
             href="/auth?returnTo=%2F"
             className="mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-l from-[#BF0016] to-[#8E000F] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-900/15 transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BF0016] sm:w-auto"
           >
-            ورود یا ساخت حساب
+            ورود به حساب
           </Link>
         </div>
       </section>

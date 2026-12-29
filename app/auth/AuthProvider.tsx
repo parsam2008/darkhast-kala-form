@@ -16,7 +16,9 @@ type AuthContextValue = {
   status: AuthStatus;
   error: string;
   setAuthenticatedUser: (user: AuthUser) => void;
-  setSignedOut: () => void;
+  signOut: () => Promise<void>;
+  loggingOut: boolean;
+  logoutError: string;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -25,6 +27,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>("checking");
   const [error, setError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -71,15 +75,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError("");
   };
 
-  const setSignedOut = () => {
-    setUser(null);
-    setStatus("unauthenticated");
-    setError("");
+  const signOut = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError("");
+    try {
+      const response = await fetch("/api/auth", {
+        method: "DELETE",
+        redirect: "error",
+      });
+      if (!response.ok) throw new Error("Logout failed");
+      setUser(null);
+      setStatus("unauthenticated");
+      setError("");
+      window.location.replace("/");
+    } catch {
+      setLogoutError("خروج از حساب انجام نشد. دوباره تلاش کنید.");
+      setLoggingOut(false);
+    }
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, status, error, setAuthenticatedUser, setSignedOut }}
+      value={{ user, status, error, setAuthenticatedUser, signOut, loggingOut, logoutError }}
     >
       {children}
     </AuthContext.Provider>

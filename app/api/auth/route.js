@@ -1,4 +1,5 @@
 import connectDB from "@/app/lib/mongodb";
+import { clearLoginCookies } from "@/app/lib/logout";
 import { getSessionCookieOptions, getSessionUserId, SESSION_COOKIE_NAME } from "@/app/lib/auth";
 import User from "@/app/models/User";
 import { NextResponse } from "next/server";
@@ -55,10 +56,5 @@ export async function GET(request) {
 }
 
 export async function DELETE() {
-  const response = jsonResponse({ message: "از حساب خارج شدید." });
-  response.cookies.set(SESSION_COOKIE_NAME, "", {
-    ...getSessionCookieOptions(false),
-    maxAge: 0,
-  });
-  return response;
+  return clearLoginCookies(jsonResponse({ message: "از حساب خارج شدید." }));
 }

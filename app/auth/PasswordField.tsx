@@ -14,6 +14,8 @@ type PasswordFieldProps = {
   required?: boolean;
   className?: string;
   label: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
 };
 
 const EYE_ICON =
@@ -33,8 +35,13 @@ export default function PasswordField({
   required,
   className = "",
   label,
+  ariaInvalid,
+  ariaDescribedBy,
 }: PasswordFieldProps) {
   const [isVisible, setIsVisible] = useState(false);
+  const describedBy = [ariaDescribedBy, `${id}-visibility-hint`]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className="relative">
@@ -49,7 +56,9 @@ export default function PasswordField({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        aria-describedby={`${id}-visibility-hint`}
+        dir="ltr"
+        aria-invalid={ariaInvalid}
+        aria-describedby={describedBy}
         className={`${className} !pe-12`}
       />
       <button

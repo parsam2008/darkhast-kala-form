@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import AuthForm from "./AuthForm";
 
 export default function AuthPage() {
@@ -12,9 +13,11 @@ export default function AuthPage() {
         className="pointer-events-none absolute -bottom-36 left-0 h-96 w-96 rounded-full bg-orange-100/60 blur-3xl"
       />
       <div className="relative mx-auto w-full">
-        <AuthForm />
+        <Suspense fallback={<p role="status" className="py-16 text-center text-sm text-slate-500">در حال آماده‌سازی فرم...</p>}>
+          <AuthForm />
+        </Suspense>
         <p className="mt-6 text-center text-xs text-slate-400">
-          ورود با حساب یکپارچهٔ سازمانی انجام می‌شود.
+          هویت حساب‌ها در سامانهٔ سازمانی مدیریت می‌شود.
         </p>
       </div>
     </section>
