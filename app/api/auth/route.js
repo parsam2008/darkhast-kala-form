@@ -1,3 +1,4 @@
+import { adminRole } from "@/app/lib/admin";
 import connectDB from "@/app/lib/mongodb";
 import { clearLoginCookies } from "@/app/lib/logout";
 import { getSessionCookieOptions, getSessionUserId, SESSION_COOKIE_NAME } from "@/app/lib/auth";
@@ -35,7 +36,7 @@ export async function GET(request) {
     }
 
     await connectDB();
-    const user = await User.findById(userId).select("username").lean();
+    const user = await User.findById(userId).select("username +officeAdmin +ssoSubject").lean();
     if (!user) {
       const response = jsonResponse({ user: null });
       response.cookies.set(SESSION_COOKIE_NAME, "", {
@@ -45,7 +46,7 @@ export async function GET(request) {
       return response;
     }
 
-    return jsonResponse({ user: { username: user.username } });
+    return jsonResponse({ user: { username: user.username, isAdmin: adminRole(user) !== "user", id: String(user._id) } });
   } catch (error) {
     console.error("Failed to read authentication session:", error);
     return jsonResponse(

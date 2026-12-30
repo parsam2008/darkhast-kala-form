@@ -1,5 +1,7 @@
 "use client";
 
+import {isWorkflowUntouched} from "../lib/workflow";
+import WithdrawalStatus from "../WithdrawalStatus";
 import type { RequestFields, RequestView } from "./types";
 import {
   formatCount,
@@ -85,6 +87,7 @@ const RequestRow = ({
             <StatBox label="حدود قیمت" value={formatPriceWithCurrency(request.priceRange, request.priceCurrency) || "—"} />
             <StatBox label="کاربرد" value={request.commodityUsage || "—"} />
           </dl>
+          <WithdrawalStatus row={request}/>
         </div>
 
         <div className="flex shrink-0 flex-row gap-2 lg:w-[172px] lg:flex-col lg:border-r lg:border-slate-100 lg:pr-5">
@@ -119,13 +122,13 @@ const RequestRow = ({
               </button>
               <button
                 type="button"
-                aria-haspopup="true"
+                disabled={!!request.withdrawal} aria-haspopup="true"
                 aria-expanded={isActionsOpen}
                 aria-controls={`request-actions-${request._id}`}
                 onClick={(event) => onToggleActions(request, event.currentTarget)}
                 className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 lg:flex-none"
               >
-                عملیات
+                {request.withdrawal?"در انتظار تصمیم":isWorkflowUntouched(request)?"عملیات":"تقاضای لغو یا حذف"}
                 <svg viewBox="0 0 20 20" fill="none" className={`h-4 w-4 transition-transform ${isActionsOpen ? "rotate-180" : ""}`} aria-hidden="true">
                   <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

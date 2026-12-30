@@ -1,0 +1,500 @@
+.office {
+  --wine: #a90020;
+  --line: #e1e7ee;
+  color: #18283c;
+  font-size: 14px;
+}
+.office .line,
+.office .filters,
+.office .controls,
+.office .tabs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.office .line {
+  justify-content: space-between;
+}
+.office h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.office p,
+.office small {
+  font-size: 13px;
+  color: #617187;
+  line-height: 1.9;
+}
+.office button {
+  transition: 0.18s;
+}
+.office .outlineBtn,
+.office .primary,
+.office select,
+.office textarea {
+  border: 1px solid #d9e0ea;
+  background: white;
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.office .primary {
+  background: var(--wine);
+  color: white;
+  border-color: var(--wine);
+  font-weight: 700;
+}
+.office .primary:hover {
+  background: #810017;
+}
+.office .outlineBtn:hover,
+.office button.record:hover {
+  background: #f5f8fc;
+}
+.office button:disabled {
+  opacity: 0.45;
+}
+.office .overview {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(4, 1fr);
+  background: linear-gradient(110deg, #203954, #101f34);
+  color: white;
+  border-radius: 20px;
+  padding: 20px 0;
+  margin: 24px 0;
+  box-shadow: 0 10px 24px -16px #15284380;
+}
+.office .overview button {
+  padding: 8px 28px;
+  text-align: start;
+  border-inline-start: 1px solid #ffffff25;
+}
+.office .overview button:first-child {
+  border: none;
+}
+.office .overview button:hover,
+.office .overview button[aria-pressed="true"] {
+  background: #ffffff14;
+}
+.office .overview button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--dot);
+}
+.office .overview span {
+  display: flex;
+  align-items: center;
+  color: #eef3fa;
+  gap: 9px;
+}
+.office .overview strong {
+  font-size: 30px;
+  display: block;
+  margin-top: 5px;
+}
+.office .active {
+  --dot: #f6b642;
+  --ink: #865300;
+  --bg: #fff6df;
+}
+.office .completed {
+  --dot: #39ca9e;
+  --ink: #066348;
+  --bg: #e0f8ef;
+}
+.office .rejected {
+  --dot: #ff7485;
+  --ink: #a71a35;
+  --bg: #ffedf0;
+}
+.office .cancelled {
+  --dot: #a4b2c7;
+  --ink: #47596d;
+  --bg: #edf2f7;
+}
+.office i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.office .overview .meter {
+  height: 5px;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #ffffff20;
+}
+.office .meter i {
+  border-radius: 0;
+}
+.office .sheet,
+.office .detail {
+  background: white;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px -16px #33415545;
+}
+.office .tabs {
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+  gap: 26px;
+}
+.office .tabs button {
+  padding: 18px 0;
+  color: #566880;
+  font-weight: 700;
+  border-bottom: 3px solid transparent;
+}
+.office .tabs button[aria-pressed="true"] {
+  color: var(--wine);
+  border-color: currentColor;
+}
+.office .filters {
+  padding: 20px;
+  gap: 10px;
+}
+.office .filters > * {
+  height: 45px;
+  white-space: nowrap;
+}
+.office .filters input {
+  min-width: 0;
+}
+.office .filters select {
+  min-width: 155px;
+}
+.office .record {
+  display: grid;
+  grid-template-columns: 2fr 1.1fr 1.1fr 1.2fr 1fr 65px;
+  gap: 12px;
+  align-items: center;
+  text-align: start;
+  padding: 15px 22px;
+  border-bottom: 1px solid #eff2f6;
+  width: 100%;
+  font-size: 13px;
+}
+.office .record:has(> :nth-child(5):last-child) {
+  grid-template-columns: 1.4fr 2fr 1fr 1fr 65px;
+}
+.office .record span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.office .record b {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.office small {
+  display: block;
+}
+.office .headings {
+  background: #f5f7fa;
+  color: #53647b;
+  font-size: 12px;
+}
+.office em {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-style: normal;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.office .more,
+.office a,
+.office .step strong {
+  color: var(--wine);
+  font-weight: bold;
+}
+.office .footer {
+  padding: 16px 22px;
+  color: #596b82;
+  font-size: 13px;
+}
+.office .footer span {
+  margin-inline-end: auto;
+}
+.office .empty {
+  text-align: center;
+  padding: 50px 0;
+}
+.office [role="alert"],
+.office .notice {
+  color: #a90020;
+  background: #fff2f3;
+  padding: 12px 20px;
+}
+.office .notice {
+  color: #046146;
+  background: #e6faf3;
+}
+.office dialog.detail {
+  margin: auto;
+  width: min(530px, 94vw);
+  max-height: 88dvh;
+  padding: 0 24px 20px;
+  color: inherit;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.office dialog::backdrop {
+  background: #0b162a88;
+  backdrop-filter: blur(3px);
+}
+.office .detail .line,
+.office .controls {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 17px;
+}
+.office .detail .line button {
+  font-size: 23px;
+  width: 36px;
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+.office .controls {
+  top: auto;
+  bottom: 0;
+  border: 0;
+  gap: 20px;
+  font-size: 14px;
+  color: var(--wine);
+}
+.office .controls:empty {
+  display: none;
+}
+.office h3 {
+  font-weight: 700;
+  margin: 18px 0 10px;
+  font-size: 16px;
+}
+.office dl {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+  background: #f6f8fb;
+  padding: 15px;
+  border-radius: 12px;
+}
+.office dt {
+  color: #53647b;
+}
+.office .step {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.office label {
+  display: block;
+  margin: 18px 0;
+}
+.office label > * {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+@media (max-width: 850px) {
+  .office .overview button {
+    padding: 8px 12px;
+  }
+  .office .filters {
+    flex-wrap: wrap;
+  }
+  .office .filters select {
+    flex: 1;
+    min-width: 0;
+    padding: 6px;
+  }
+  .office .record,
+  .office .record:has(> :nth-child(5):last-child) {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 8px;
+    padding: 16px;
+  }
+  .office .headings {
+    display: none;
+  }
+  .office .record span:first-child {
+    grid-column: 1;
+    text-align: start;
+  }
+  .office .record span:nth-child(3),
+  .office .record span:nth-child(5) {
+    text-align: end;
+  }
+  .office .record span:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: end;
+  }
+}
+@media (max-width: 620px) {
+  .office h1 {
+    font-size: 17px;
+  }
+  .office .outlineBtn {
+    padding: 9px;
+  }
+  .office .overview {
+    grid-template-columns: 1fr 1fr;
+    padding: 8px;
+    margin: 16px 0;
+  }
+  .office .overview button:first-child {
+    grid-column: 1/-1;
+  }
+  .office .overview button {
+    border: 0;
+  }
+  .office .overview strong {
+    font-size: 21px;
+  }
+  .office .overview span {
+    font-size: 13px;
+  }
+  .office .filters,
+  .office .footer {
+    padding: 12px;
+    gap: 8px;
+  }
+  .office .filters input {
+    flex: 1 0 100%;
+  }
+  .office .filters .primary {
+    padding: 8px;
+  }
+  .office .tabs {
+    gap: 16px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+.office .stats,
+.office .advanced form,
+.office .controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.office .stats,
+.office .advanced {
+  background: white;
+  padding: 14px 20px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.office .stats {
+  justify-content: space-between;
+  border: 1px solid var(--line);
+}
+
+.office summary {
+  cursor: pointer;
+}
+.office .advanced label {
+  width: 160px;
+  flex: auto;
+}
+@media print {
+  body:has(.office) header,
+  .office .tabs,
+  .office .filters,
+  .office .advanced,
+  .office .outlineBtn,
+  .office .more {
+    display: none !important;
+  }
+  .office .record {
+    break-inside: avoid;
+  }
+  .office .overview {
+    color: black;
+    background: white;
+  }
+  .office .overview span {
+    color: black;
+  }
+}
+.office .advanced .reportFilters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  margin-top: 18px;
+}
+.office .reportFilters label,
+.office .reportDate {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  display: block;
+}
+.office .reportFilters label {
+  font-weight: 500;
+  line-height: 22px;
+}
+.office .reportFilters label > *,
+.office .reportDate > div {
+  width: 100%;
+  height: 45px;
+  margin: 6px 0 0;
+}
+.office .reportFilters select {
+  display: block;
+  padding: 0 9px;
+  font-weight: 400;
+}
+.office .reportDate button {
+  position: absolute;
+  left: 4px;
+  top: 5px;
+  width: 30px;
+  height: 35px;
+  font-size: 19px;
+  color: #526179;
+}
+.office .reportDate input:not([type="hidden"]) {
+  cursor: pointer;
+  padding-left: 30px;
+}
+.office .reportActions {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.office .reportActions button:last-child {
+  margin-inline-start: auto;
+}
+@media (max-width: 1000px) {
+  .office .advanced .reportFilters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .office .advanced .reportFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 370px) {
+  .office .advanced .reportFilters {
+    grid-template-columns: 1fr;
+  }
+}

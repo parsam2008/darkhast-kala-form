@@ -1,3 +1,4 @@
+import { adminRole } from "@/app/lib/admin";
 import connectDB from "@/app/lib/mongodb";
 import { getSessionUserId, SESSION_COOKIE_NAME } from "@/app/lib/auth";
 import { canDecideWorkflow } from "@/app/lib/authorization";
@@ -16,7 +17,12 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
 const DONE_LIMIT = 20;
-const ACTION_VALUES = ["approve", "reject"];
+const ACTION_VALUES = [
+  "approve",
+  "reject",
+  "acceptWithdrawal",
+  "denyWithdrawal",
+];
 
 const jsonResponse = (body, status = 200) =>
   NextResponse.json(body, {
@@ -81,8 +87,13 @@ const serializeWorkflowRequest = (request) => ({
 });
 
 const findCurrentUser = async (userId) => {
-  const user = await User.findById(userId).select("username").lean();
-  return user ? normalizeUsername(user.username) : null;
+  const user = await User.findById(userId)
+    .select("username +ssoSubject +officeAdmin")
+    .lean();
+  return {
+    username: user ? normalizeUsername(user.username) : null,
+    admin: adminRole(user) !== "user",
+  };
 };
 export async function GET(request) {
   const session = getWorkflowSession(request);
@@ -93,7 +104,7 @@ export async function GET(request) {
 
   try {
     await connectDB();
-    const username = await findCurrentUser(session.userId);
+    const { username, admin } = await findCurrentUser(session.userId);
     if (!username) {
       return jsonResponse({ message: "حساب کاربری پیدا نشد." }, 404);
     }
@@ -103,9 +114,19 @@ export async function GET(request) {
         { $or: [{ status: "active" }, { status: { $exists: false } }] },
         { cancelledAt: null },
         {
-          $or: WORKFLOW_STAGES.map((stage) => ({
-            [`confirmations.${stage}`]: username,
-          })),
+          $or: [
+            ...WORKFLOW_STAGES.map((stage) => ({
+              ["confirmations." + stage]: username,
+            })),
+            ...(admin
+              ? [
+                  {
+                    "withdrawal.stage": { $exists: true },
+                    "withdrawal.reviewer": null,
+                  },
+                ]
+              : []),
+          ],
         },
       ],
     })
@@ -114,7 +135,16 @@ export async function GET(request) {
       .lean();
 
     const inbox = awaitingCandidates.filter((item) =>
-      isAwaiting(item, username),
+      item.withdrawal
+        ? String(item.owner?._id) !== session.userId &&
+          (item.withdrawal.reviewer
+            ? item.withdrawal.reviewer === username
+            : admin)
+        : isAwaiting(item, username) &&
+          !(
+            ["verifier", "approver"].includes(getCurrentStage(item)) &&
+            item.confirmations?.requester === username
+          ),
     );
 
     const actedRequests = await Request.find({
@@ -127,7 +157,10 @@ export async function GET(request) {
 
     return jsonResponse({
       currentUsername: username,
-      inbox: inbox.map(serializeWorkflowRequest),
+      inbox: inbox.map((row) => ({
+        ...serializeWorkflowRequest(row),
+        withdrawal: row.withdrawal,
+      })),
       done: actedRequests.map(serializeWorkflowRequest),
     });
   } catch (error) {
@@ -160,12 +193,15 @@ export async function POST(request) {
   }
   const reason = typeof data?.reason === "string" ? data.reason.trim() : "";
   if (action === "reject" && !reason) {
-    return jsonResponse({ message: "برای رد درخواست، دلیل را وارد کنید." }, 400);
+    return jsonResponse(
+      { message: "برای رد درخواست، دلیل را وارد کنید." },
+      400,
+    );
   }
 
   try {
     await connectDB();
-    const username = await findCurrentUser(session.userId);
+    const { username, admin } = await findCurrentUser(session.userId);
     if (!username) {
       return jsonResponse({ message: "حساب کاربری پیدا نشد." }, 404);
     }
@@ -184,12 +220,91 @@ export async function POST(request) {
     }
 
     const stage = getCurrentStage(existingRequest);
-    if (!stage || !canDecideWorkflow({
-      actor: username,
-      assignee: getStageAssignee(existingRequest, stage),
-      stage,
-      status: currentStatus,
-    })) {
+    const pending = existingRequest.withdrawal;
+    if (action === "acceptWithdrawal" || action === "denyWithdrawal") {
+      if (
+        !pending ||
+        !stage ||
+        pending.stage !== stage ||
+        typeof data.withdrawalId !== "string" ||
+        String(pending._id) !== data.withdrawalId
+      )
+        return jsonResponse(
+          { message: "این تقاضا دیگر در انتظار تصمیم نیست." },
+          409,
+        );
+      if (
+        String(existingRequest.owner) === session.userId ||
+        (pending.reviewer
+          ? pending.reviewer !== username ||
+            getStageAssignee(existingRequest, stage) !== username
+          : !admin)
+      )
+        return jsonResponse(
+          { message: "اجازه بررسی این تقاضا را ندارید." },
+          403,
+        );
+      const approved = action === "acceptWithdrawal";
+      const now = new Date();
+      const remove = pending.kind === "delete";
+      const updated = await Request.updateOne(
+        {
+          _id: id,
+          deletedAt: null,
+          status: { $in: ["active", null] },
+          "withdrawal._id": pending._id,
+          "workflow.stage": existingRequest.workflow?.stage ?? null,
+          ["confirmations." + stage]:
+            existingRequest.confirmations?.[stage] ?? null,
+        },
+        {
+          $unset: { withdrawal: 1 },
+          ...(approved && {
+            $set: {
+              status: "cancelled",
+              cancelledAt: now,
+              "workflow.stage": "rejected",
+              ...(remove && { deletedAt: now }),
+            },
+          }),
+          $push: {
+            withdrawalHistory: {
+              ...pending,
+              actor: username,
+              approved,
+              decidedAt: now,
+            },
+          },
+        },
+        { runValidators: true },
+      );
+      if (!updated.modifiedCount)
+        return jsonResponse({ message: "وضعیت تقاضا تغییر کرده است." }, 409);
+      return jsonResponse({
+        message: approved
+          ? remove
+            ? "درخواست حذف شد."
+            : "درخواست لغو شد."
+          : "تقاضا رد شد. گردش درخواست در همین مرحله ادامه دارد.",
+      });
+    }
+    if (pending)
+      return jsonResponse(
+        { message: "ابتدا باید درباره تقاضای لغو یا حذف تصمیم گرفته شود." },
+        409,
+      );
+    if (
+      (["verifier", "approver"].includes(stage) &&
+        (String(existingRequest.owner) === session.userId ||
+          existingRequest.confirmations?.requester === username)) ||
+      !stage ||
+      !canDecideWorkflow({
+        actor: username,
+        assignee: getStageAssignee(existingRequest, stage),
+        stage,
+        status: currentStatus,
+      })
+    ) {
       return jsonResponse(
         { message: "این درخواست در مرحلهٔ شما در گردش کار نیست." },
         403,
@@ -222,6 +337,8 @@ export async function POST(request) {
     const updatedRequest = await Request.findOneAndUpdate(
       {
         _id: id,
+        withdrawal: null,
+        deletedAt: null,
         $or: [{ status: "active" }, { status: { $exists: false } }],
         [`confirmations.${stage}`]: username,
         "workflow.stage": existingRequest.workflow?.stage ?? null,
@@ -238,7 +355,7 @@ export async function POST(request) {
           },
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     )
       .populate("owner", "username")
       .lean();

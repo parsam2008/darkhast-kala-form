@@ -1,7 +1,10 @@
+import { officeEvents } from "./officeEvents.js";
 import mongoose, { Schema } from "mongoose";
 
 const userSchema = new Schema(
   {
+    officeEvents,
+    officeAdmin: { type: Boolean, default: false, select: false },
     username: {
       type: String,
       required: true,
@@ -23,7 +26,7 @@ const userSchema = new Schema(
 
 const registeredUserModel = mongoose.models.User;
 const hasCurrentUserSchema =
-  registeredUserModel?.schema.path("ssoSubject") &&
+  registeredUserModel?.schema.path("officeAdmin") &&
   !registeredUserModel.schema.path("passwordHash")?.isRequired &&
   !registeredUserModel.schema.path("passwordSalt")?.isRequired;
 const User = hasCurrentUserSchema

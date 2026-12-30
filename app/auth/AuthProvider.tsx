@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-type AuthUser = { username: string };
+type AuthUser = { username: string; isAdmin?: boolean; id?: string };
 type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
 
 type AuthContextValue = {
@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const currentUser =
           typeof data.user?.username === "string"
-            ? { username: data.user.username }
+            ? { username: data.user.username, isAdmin: data.user.isAdmin, id: data.user.id }
             : null;
         if (active) {
           setUser(currentUser);

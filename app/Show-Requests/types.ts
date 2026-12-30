@@ -7,6 +7,8 @@ export type RequestView = "active" | "history";
 
 export type RequestFields = {
   _id: string;
+  withdrawal?:import("../lib/workflow").Withdrawal|null;
+  withdrawalHistory?:import("../lib/workflow").Withdrawal[];
   requestUnit: string;
   requestDate: string;
   commodityDescription: string;
@@ -18,6 +20,7 @@ export type RequestFields = {
   emallsProductLink?: string;
   additionalDetails: string;
   confirmations: Record<string, string>;
+  updatedAt?: string;
   createdAt?: string;
   completedAt?: string | null;
   status?: RequestStatus;

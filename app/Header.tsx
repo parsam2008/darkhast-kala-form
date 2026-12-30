@@ -76,7 +76,7 @@ export default function Header() {
           <Image src={logo} alt="شرکت سیستم‌های نوین داده‌پردازی دریک" loading="eager" unoptimized width={452} height={110} className={`block w-auto rounded-[13px] transition-[height] duration-300 ${scrolled ? "h-10" : "h-12"}`} />
         </Link>
 
-        <div className="relative z-10 hidden items-center gap-2 md:flex">
+        <div className="relative z-10 hidden items-center gap-2 lg:flex">
           <nav aria-label="منوی اصلی" className="flex items-center gap-2">
             <Link href="/" onClick={expireEditSession} aria-current={pathname === "/" ? "page" : undefined} className={`inline-flex h-12 items-center justify-center rounded-full border px-5 text-sm font-bold transition ${pathname === "/" ? "border-white/30 bg-white text-[#a90018] shadow-sm" : "border-white/35 bg-white/10 text-white hover:bg-white/20"}`}>
               ثبت درخواست
@@ -87,6 +87,7 @@ export default function Header() {
           </nav>
           {authLoading ? <span role="status" className="h-10 w-28 animate-pulse rounded-full bg-white/10" /> : user ? (
             <>
+              {user.isAdmin && <Link href="/admin" onClick={closeMenu} aria-current={pathname === "/admin" ? "page" : undefined} className="rounded-full border border-white/35 px-4 py-3 text-sm font-bold hover:bg-white/20 aria-[current=page]:bg-white aria-[current=page]:text-[#a90018]">مدیریت</Link>}
               <Link href="/panel" onClick={() => { closeMenu(); expireEditSession(); }} aria-current={panelActive ? "page" : undefined} className={`flex h-12 items-center gap-2 rounded-full border px-3 text-sm font-bold transition ${panelActive ? "border-white bg-white text-[#971126]" : "border-white/30 bg-white/10 text-white hover:bg-white/20"}`}>
                 <span className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${panelActive ? "bg-[#971126] text-white" : "bg-white text-[#971126]"}`}>{userInitial}</span>
                 <span className="max-w-28 truncate">{user.username}</span>
@@ -103,19 +104,20 @@ export default function Header() {
           )}
         </div>
 
-        <button type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "بستن منو" : "باز کردن منو"} onClick={() => setOpen(value => !value)} className="relative z-10 ms-auto flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-[5px] rounded-xl border border-white/30 bg-white/10 transition hover:bg-white/20 md:hidden">
+        <button type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "بستن منو" : "باز کردن منو"} onClick={() => setOpen(value => !value)} className="relative z-10 ms-auto flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-[5px] rounded-xl border border-white/30 bg-white/10 transition hover:bg-white/20 lg:hidden">
           <i className={`h-0.5 w-5 rounded bg-white transition ${open ? "translate-y-[7px] rotate-45" : ""}`} />
           <i className={`h-0.5 w-5 rounded bg-white transition ${open ? "opacity-0" : ""}`} />
           <i className={`h-0.5 w-5 rounded bg-white transition ${open ? "-translate-y-[7px] -rotate-45" : ""}`} />
         </button>
 
-        {open && <div id="mobile-menu" className="absolute inset-x-3 top-[calc(100%+8px)] z-20 rounded-[22px] border border-white/15 bg-[#970019] p-3 text-white shadow-2xl shadow-black/25 md:hidden">
+        {open && <div id="mobile-menu" className="absolute inset-x-3 top-[calc(100%+8px)] z-20 rounded-[22px] border border-white/15 bg-[#970019] p-3 text-white shadow-2xl shadow-black/25 lg:hidden">
           <nav aria-label="منوی اصلی موبایل" className="grid gap-1">
             <Link href="/" onClick={() => { closeMenu(); expireEditSession(); }} aria-current={pathname === "/" ? "page" : undefined} className={`rounded-xl px-4 py-3 text-sm font-bold ${pathname === "/" ? "bg-white text-[#971126]" : "text-white/80 hover:bg-white/[0.07]"}`}>ثبت درخواست</Link>
             <Link href="/Show-Requests" onClick={handleMyRequestsClick} aria-current={requestsActive ? "page" : undefined} className={`rounded-xl px-4 py-3 text-sm font-bold ${requestsActive ? "bg-white text-[#971126]" : "text-white/80 hover:bg-white/[0.07]"}`}>درخواست‌های من</Link>
           </nav>
           <div className="mt-2 border-t border-white/10 pt-2">
             {authLoading ? <p role="status" className="px-4 py-3 text-sm text-white/60">در حال بررسی حساب…</p> : user ? <div className="grid gap-1">
+              {user.isAdmin && <Link href="/admin" onClick={closeMenu} aria-current={pathname === "/admin" ? "page" : undefined} className="rounded-full border border-white/35 px-4 py-3 text-sm font-bold hover:bg-white/20 aria-[current=page]:bg-white aria-[current=page]:text-[#a90018]">مدیریت</Link>}
               <Link href="/panel" onClick={() => { closeMenu(); expireEditSession(); }} className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold hover:bg-white/[0.07]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-100 text-xs font-black text-[#971126]">{userInitial}</span><span className="truncate">پنل کاربری · {user.username}</span></Link>
               <button type="button" onClick={handleLogout} disabled={loggingOut} className="rounded-xl px-4 py-3 text-start text-sm font-semibold text-rose-200 hover:bg-white/[0.07] disabled:opacity-50">{loggingOut ? "در حال خروج…" : "خروج از حساب"}</button>
             </div> : <Link href={signInHref} onClick={() => { closeMenu(); expireEditSession(); }} className="flex items-center justify-center rounded-xl bg-gradient-to-l from-[#d81732] to-[#a70b22] px-4 py-3 text-sm font-bold">ورود سازمانی</Link>}

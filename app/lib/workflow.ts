@@ -117,3 +117,15 @@ export const findStageDecision = (
 export const isWorkflowUntouched = (request: WorkflowRequestShape): boolean =>
   !(request.workflow?.history?.length ?? 0) &&
   getWorkflowStage(request) === INITIAL_WORKFLOW_STAGE;
+
+export type Withdrawal = {
+  _id: string;
+  kind: "cancel" | "delete";
+  reason: string;
+  reviewer: string | null;
+  stage: WorkflowStage;
+  at: string;
+  actor?: string;
+  approved?: boolean;
+  decidedAt?: string;
+};

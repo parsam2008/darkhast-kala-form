@@ -1,5 +1,6 @@
 "use client";
 
+import WithdrawalStatus from "../WithdrawalStatus";
 import type { RequestFields } from "./types";
 import { STAGE_COPY, WORKFLOW_STAGES } from "../lib/workflow";
 import {
@@ -158,6 +159,7 @@ const RequestTrackingView = ({ request, onBack }: RequestTrackingViewProps) => {
           </div>
         </div>
       </header>
+      <WithdrawalStatus row={request} expanded/>
 
       {!isRejected && <section className="tracking-current-status mb-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-5">
         <div className="flex items-center gap-3">

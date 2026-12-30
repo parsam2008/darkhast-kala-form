@@ -20,7 +20,7 @@ const QUICK_LINKS = [
 ];
 
 const AccountCard = ({ user }: AccountCardProps) => {
-  const { signOut: handleLogout, loggingOut: isLoggingOut, logoutError } = useAuthSession();
+  const { user: sessionUser, signOut: handleLogout, loggingOut: isLoggingOut, logoutError } = useAuthSession();
   const initial = Array.from(user.username)[0]?.toUpperCase() ?? "؟";
 
   return (
@@ -31,6 +31,7 @@ const AccountCard = ({ user }: AccountCardProps) => {
         <h2 className="mt-1 text-lg font-bold text-slate-900">
           اطلاعات حساب
         </h2>
+        {sessionUser?.id && <p className="mt-2 text-xs text-slate-500">شناسه حساب <bdi className="select-all">{sessionUser.id}</bdi></p>}
 
         <div className="mt-5 flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8E000F] to-[#BF0016] text-lg font-black text-white shadow-[0_10px_20px_-12px_rgba(142,0,15,0.9)]">

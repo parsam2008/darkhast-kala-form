@@ -3,6 +3,8 @@ import type { PriceCurrency } from "../lib/price-currency";
 
 export type PanelWorkflowRequest = {
   _id: string;
+  withdrawal?:import("../lib/workflow").Withdrawal|null;
+  withdrawalHistory?:import("../lib/workflow").Withdrawal[];
   commodityDescription: string;
   requestUnit: string;
   requestDate: string | null;

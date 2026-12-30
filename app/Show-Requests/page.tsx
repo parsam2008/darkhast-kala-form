@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import WithdrawalDialog from "./WithdrawalDialog";
 import DeleteConfirmDialog from "../DeleteConfirmDialog";
 import CancelRequestDialog from "../CancelRequestDialog";
 import type { PageItem, RequestFields, RequestView } from "./types";
@@ -217,6 +218,7 @@ export default function ShowRequests() {
     setRetryCount((count) => count + 1);
   };
 
+  const withdrawalTarget = deleteTarget ?? cancelTarget;
   const handleDelete = async () => {
     if (!deleteTarget) return;
 
@@ -419,7 +421,11 @@ export default function ShowRequests() {
         )}
       </section>
 
-      {deleteTarget && (
+      {withdrawalTarget && !isWorkflowUntouched(withdrawalTarget) &&
+        <WithdrawalDialog request={withdrawalTarget} kind={deleteTarget?"delete":"cancel"}
+        close={()=>{setCancelTarget(null);setDeleteTarget(null)}}
+        saved={row=>{setRequests(items=>items.map(item=>item._id===row._id?row:item));setCancelNotice("تقاضا برای بررسی ارسال شد.");}}/>}
+      {deleteTarget && isWorkflowUntouched(deleteTarget) && (
         <DeleteConfirmDialog
           requestLabel={deleteTarget.commodityDescription}
           isDeleting={deletingId === deleteTarget._id}
@@ -431,7 +437,7 @@ export default function ShowRequests() {
         />
       )}
 
-      {cancelTarget && (
+      {cancelTarget && isWorkflowUntouched(cancelTarget) && (
         <CancelRequestDialog
           requestLabel={cancelTarget.commodityDescription}
           isCancelling={cancellingId === cancelTarget._id}
@@ -550,7 +556,7 @@ export default function ShowRequests() {
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
             </svg>
-            لغو درخواست
+            {isWorkflowUntouched(openActions.request)?"لغو درخواست":"تقاضای لغو"}
           </button>
           <button
             type="button"
@@ -564,7 +570,7 @@ export default function ShowRequests() {
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
               <path d="M5 7h14M10 7V5h4v2m-7 0 1 12h8l1-12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            حذف درخواست
+            {isWorkflowUntouched(openActions.request)?"حذف درخواست":"تقاضای حذف"}
           </button>
         </div>,
         document.body,

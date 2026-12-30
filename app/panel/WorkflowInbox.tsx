@@ -38,11 +38,12 @@ export default function WorkflowInbox() {
     return () => { active = false; };
   }, []);
   useEffect(() => () => { if (noticeTimer.current) clearTimeout(noticeTimer.current); }, []);
-  const decide = async (request: PanelWorkflowRequest, action: "approve" | "reject", reason = "") => {
+  const decide = async (request: PanelWorkflowRequest, action: "approve" | "reject" | "acceptWithdrawal" | "denyWithdrawal", reason = "") => {
     setBusy(request._id); setNotice("");
     try {
-      const response = await fetch("/api/workflow?id=" + encodeURIComponent(request._id), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, reason }) });
+      const response = await fetch("/api/workflow?id=" + encodeURIComponent(request._id), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, reason, withdrawalId:request.withdrawal?._id }) });
       const result = await response.json();
+      if (response.status===409) {setCompleteRequest(null);setRejectRequest(null);await load();}
       if (!response.ok) throw new Error(result.message || "ثبت تصمیم ناموفق بود.");
       setNotice(result.message);
       if (noticeTimer.current) clearTimeout(noticeTimer.current);
@@ -65,7 +66,15 @@ export default function WorkflowInbox() {
       const active = request.workflow?.stage === stage;
       return <li key={stage} className={"rounded-xl border p-3 " + (entry?.decision === "approved" ? "border-emerald-200 bg-emerald-50" : entry?.decision === "rejected" ? "border-red-200 bg-red-50" : active ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-slate-50")}><p className="text-sm font-bold text-slate-800">{index + 1}. {STAGE_COPY[stage].role}</p><p className="mt-1 text-xs leading-5 text-slate-600">{entry ? (entry.decision === "approved" ? "تأیید" : "رد") + " توسط " + (entry.actor === data.currentUsername ? "شما" : entry.actor) : "مسئول: " + (request.confirmations?.[stage] || "—")}</p>{entry && <p className="mt-1 text-[11px] text-slate-500">{formatFullDate(entry.at)}</p>}</li>;
     })}</ol>
-    <div className={"mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 " + (actionable ? "" : "text-xs")}><p className="text-xs text-slate-500">ثبت درخواست: {formatFullDate(request.createdAt)}</p>{actionable && <div className="flex flex-wrap gap-2"><button disabled={busy === request._id} onClick={() => { setRejectRequest(request); setRejectReason(""); }} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 transition-colors hover:border-red-700 hover:bg-red-700 hover:text-white disabled:opacity-50">رد درخواست</button>{request.workflow?.stage === "recipient" ? <button disabled={busy === request._id} onClick={() => setCompleteRequest(request)} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">بررسی انجام درخواست</button> : <button disabled={busy === request._id} onClick={() => void decide(request, "approve")} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">{busy === request._id ? "در حال ثبت..." : "تأیید و ارسال به مرحله بعد"}</button>}</div>}</div>
+    <div className={"mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 " + (actionable ? "" : "text-xs")}><p className="text-xs text-slate-500">ثبت درخواست: {formatFullDate(request.createdAt)}</p>{actionable && request.withdrawal && <section className="w-full rounded-2xl border border-amber-200 bg-amber-50 p-4">
+<h4 className="font-bold text-amber-950">تقاضای {request.withdrawal.kind==="delete"?"حذف":"لغو"} از طرف {request.confirmations.requester}</h4>
+<p className="my-3 whitespace-pre-wrap break-words text-sm leading-7">{request.withdrawal.reason}</p>
+<p className="mb-3 text-xs leading-6 text-amber-900">گردش درخواست متوقف است. رد این تقاضا، درخواست اصلی را در همین مرحله نگه می‌دارد.</p>
+<div className="flex flex-wrap gap-2">
+<button disabled={!!busy} className="rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white" onClick={()=>{if(window.confirm(request.withdrawal?.kind==="delete"?"درخواست حذف شود؟":"درخواست لغو شود؟"))void decide(request,"acceptWithdrawal")}}>تأیید {request.withdrawal.kind==="delete"?"حذف":"لغو"}</button>
+<button disabled={!!busy} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold" onClick={()=>void decide(request,"denyWithdrawal")}>رد تقاضا و ادامه گردش</button>
+</div></section>}
+{actionable && !request.withdrawal && <div className="flex flex-wrap gap-2"><button disabled={busy === request._id} onClick={() => { setRejectRequest(request); setRejectReason(""); }} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 transition-colors hover:border-red-700 hover:bg-red-700 hover:text-white disabled:opacity-50">رد درخواست</button>{request.workflow?.stage === "recipient" ? <button disabled={busy === request._id} onClick={() => setCompleteRequest(request)} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">بررسی انجام درخواست</button> : <button disabled={busy === request._id} onClick={() => void decide(request, "approve")} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">{busy === request._id ? "در حال ثبت..." : "تأیید و ارسال به مرحله بعد"}</button>}</div>}</div>
   </article>;
   return <section className="space-y-6"><header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-bold text-[#BF0016]">گردش تأیید</p><h2 className="mt-1 text-2xl font-bold text-slate-900">صندوق ورودی مراحل</h2><p className="mt-2 text-sm text-slate-500">هر درخواست پس از تأیید به مسئول مرحله بعد می‌رسد.</p></div><button onClick={() => void load()} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold">به‌روزرسانی</button></header>
     {notice && <p role="status" className={`rounded-xl border p-3 text-sm ${notice.includes("رد شد") ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{notice}</p>}{error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}

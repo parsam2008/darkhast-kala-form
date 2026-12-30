@@ -95,7 +95,7 @@ export async function GET(request) {
       return jsonResponse({ message: "حساب کاربری پیدا نشد." }, 404);
     }
 
-    const requests = await Request.find({ owner: userId })
+    const requests = await Request.find({ owner: userId, deletedAt:null })
       .select(
         "commodityDescription requestUnit quantity priceRange priceCurrency status createdAt",
       )
